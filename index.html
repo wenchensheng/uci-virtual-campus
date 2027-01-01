@@ -271,6 +271,19 @@
 
       #resume {
         left: 50%; top: 58%; transform: translateX(-50%); display: none;
+        height: auto; min-height: 44px; padding: 10px 22px; border-radius: 22px;
+        font-size: 14px; font-weight: 600; white-space: nowrap;
+        background: rgba(8, 20, 42, .82); border-color: rgba(253,185,18,.7); color: #ffe9ad;
+        box-shadow: 0 8px 28px rgba(2,6,18,.5);
+      }
+      /* pointer-lock hint bar: visible only while the mouse is captured */
+      #lockhint {
+        left: 50%; top: calc(max(12px, env(safe-area-inset-top)) + 2px); transform: translateX(-50%);
+        display: none; pointer-events: none;
+        background: rgba(8, 20, 42, .72); color: #eef3fb;
+        border: 1px solid rgba(255,255,255,.26); border-radius: 999px;
+        font-size: 12.5px; letter-spacing: .04em; padding: 7px 16px; white-space: nowrap;
+        backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
       }
 
       /* ---------- start screen ---------- */
@@ -402,7 +415,8 @@
     <button id="nearBtn" class="hud chip" type="button"></button>
     <div id="toast" class="hud"></div>
     <div id="joy" class="hud"><div id="joyknob"></div></div>
-    <button id="resume" class="hud chip" type="button">点击画面继续漫游</button>
+    <div id="lockhint" class="hud">鼠标已锁定 · 按 Esc 或 P 释放鼠标</div>
+    <button id="resume" class="hud chip" type="button">已暂停 · 点击继续漫游</button>
 
     <div id="card" role="dialog" aria-modal="false">
       <button id="cardClose" type="button" aria-label="关闭">✕</button>
@@ -443,7 +457,7 @@
         </div>
         <button id="startBtn" type="button" disabled>开始漫游</button>
         <div style="margin-top:16px"><span style="font-size:12.5px;color:rgba(207,220,242,.85)">给你的角色选件上衣：</span><button class="sw sel" data-av="0" type="button" style="background:#25549e" aria-label="UCI 蓝"></button><button class="sw" data-av="1" type="button" style="background:#fdb912" aria-label="校金色"></button><button class="sw" data-av="2" type="button" style="background:#e8e3d8" aria-label="白色"></button></div>
-        <p class="controls-hint" id="startHint">电脑：WASD / 方向键 + 鼠标漫游，空格跳跃 · 手机：拖动屏幕看向，右下摇杆移动<br />点金色地标标签，或走近一栋楼，听听它的故事；「校友回忆线」带你走完五站。<br />朗森阅览室、学生中心食堂、物理科学讲堂都留了金色门框——走过去就能推门进去。<br />漫游默认是第三人称——能看见自己的角色在校园里走；按 V 切换第一人称。<br />点左下角小地图会展开大地图，在图上点任意位置即可传送过去。</p>
+        <p class="controls-hint" id="startHint">电脑：WASD / 方向键 + 鼠标漫游，空格跳跃 · 手机：拖动屏幕看向，右下摇杆移动<br />点金色地标标签，或走近一栋楼，听听它的故事；「校友回忆线」带你走完五站。<br />朗森阅览室、学生中心食堂、物理科学讲堂都留了金色门框——走过去就能推门进去。<br />漫游默认是第三人称——能看见自己的角色在校园里走；按 V 切换第一人称。<br />点左下角小地图会展开大地图，在图上点任意位置即可传送过去。<br />桌面：点击开始漫游后鼠标锁定环视，按 Esc 或 P 释放。</p>
         <svg class="anteater" width="150" height="52" viewBox="0 0 150 52" aria-hidden="true">
           <path fill="#bcd2f5" d="M8 34 L26 30 Q30 18 46 13 Q66 7 84 12 Q104 17 112 26 L132 20 Q140 18 141 23 Q142 28 134 31 L116 36 Q118 44 116 48 L108 48 Q109 42 106 37 L92 39 Q90 44 90 48 L82 48 Q82 43 80 39 L52 39 Q50 44 50 48 L42 48 Q43 42 41 37 L24 40 Q14 41 8 34 Z"/>
           <circle cx="126" cy="25" r="1.8" fill="#0a1a33"/>
@@ -613,7 +627,7 @@
           teleported: '已传送到所点位置',
           home: '回朗森广场', mapTitle: '校园地图 · 点任意位置传送',
           mapHint: '点地图任意位置即可传送 · 点面板外、✕ 或按 Esc 关闭（不传送）', mapLabel: '点开大地图选点',
-          resume: '点击画面继续漫游', searchPh: '搜索建筑 · Search buildings…',
+          resume: '已暂停 · 点击继续漫游', lockHint: '鼠标已锁定 · 按 Esc 或 P 释放鼠标', searchPh: '搜索建筑 · Search buildings…',
           kicker: '地标故事 · UCI 记忆', tourKicker: '校友回忆线 · ALUMNI MEMORY WALK',
           prev: '上一站', next: '下一站', finish: '完成', end: '结束',
           nearPrefix: '走近了：', readStory: '的故事',
@@ -633,7 +647,7 @@
           teleported: 'Teleported to the tapped spot',
           home: 'Langson Plaza', mapTitle: 'Campus Map · Tap anywhere to go there',
           mapHint: 'Tap any spot to teleport · Tap outside, ✕ or Esc to close without going', mapLabel: 'TAP TO OPEN MAP',
-          resume: 'Click the scene to keep walking', searchPh: 'Search buildings…',
+          resume: 'Paused · Click to keep walking', lockHint: 'Mouse locked · Press Esc or P to release', searchPh: 'Search buildings…',
           kicker: 'LANDMARK STORIES', tourKicker: 'ALUMNI MEMORY WALK',
           prev: 'Prev', next: 'Next', finish: 'Finish', end: 'End',
           nearPrefix: 'You are near: ', readStory: ' — read its story',
@@ -4370,22 +4384,33 @@
   /* pointer lock with graceful fallback to drag-look */
   var locked = false, dragLook = false, lockFailed = false;
   var resumeChip = document.getElementById('resume');
+  var lockHintEl = document.getElementById('lockhint');
+  var lastUnlockAt = 0;
   function tryLock() {
     if (isTouch || !renderer.domElement.requestPointerLock) return;
     try {
       var p = renderer.domElement.requestPointerLock();
-      if (p && p.catch) p.catch(function () { enableDragFallback(); });
+      if (p && p.catch) p.catch(function () {
+        /* Chrome refuses a re-lock requested too soon after an unlock
+           (Esc/P) — that is not a real failure: stay paused and let the
+           resume chip be clicked again instead of dropping to drag-look. */
+        if (performance.now() - lastUnlockAt < 1600) return;
+        enableDragFallback();
+      });
     } catch (e) { enableDragFallback(); }
   }
   function enableDragFallback() {
     if (lockFailed) return;
     lockFailed = true; dragLook = true;
     resumeChip.style.display = 'none';
+    lockHintEl.style.display = 'none';
     showToast(UI[lang].lockFail);
   }
   document.addEventListener('pointerlockerror', function () { enableDragFallback(); });
   document.addEventListener('pointerlockchange', function () {
     locked = document.pointerLockElement === renderer.domElement;
+    if (!locked) lastUnlockAt = performance.now();
+    lockHintEl.style.display = locked ? 'block' : 'none';
     resumeChip.style.display = (started && !locked && !isTouch && !dragLook) ? 'block' : 'none';
   });
   document.addEventListener('mousemove', function (e) {
@@ -4408,11 +4433,21 @@
     if (dragLook && started) { dragState.on = true; dragState.x = e.clientX; dragState.y = e.clientY; }
   });
   document.addEventListener('mouseup', function () { dragState.on = false; });
-  renderer.domElement.addEventListener('click', function () { if (started && !locked && !dragLook) tryLock(); });
+  /* no click-to-relock on the canvas itself: after Esc/P the walk stays
+     paused until the resume chip is clicked — a stray click on the scene
+     must not recapture the mouse and trap the user again */
   resumeChip.addEventListener('click', function () { tryLock(); });
 
   document.addEventListener('keydown', function (e) {
     keys[e.code] = true;
+    /* while pointer-locked, Esc belongs to the browser (it exits the lock)
+       and P is the explicit release key — the page's own Esc handlers
+       (card / tour / big map) must not fire first */
+    if (locked && e.code === 'Escape') return;
+    if (locked && e.code === 'KeyP' && !e.repeat) {
+      if (document.exitPointerLock) document.exitPointerLock();
+      return;
+    }
     if (e.code === 'KeyK' && !e.repeat) toggleLang();
     if (e.code === 'KeyV' && !e.repeat && started) toggleViewMode();
     if (e.code === 'Space' && !e.repeat && jumpY <= 0.001 && started && !interior.active && !cafe.active && !lecture.active) jumpV = 3.4;
@@ -4898,21 +4933,51 @@
 
   /* ================= ambient audio (pure WebAudio synthesis) ================= */
   var AudioEngine = {
-    ctx: null, master: null, muted: false, zone: 'out', started: false,
+    ctx: null, master: null, analyser: null, muted: false, zone: 'out', started: false,
     birdTimer: null, stepDist: 0,
     init: function () {
-      if (this.started) return;
+      if (this.started) { this.resume(); return; }
       try {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         this.ctx = new AC();
         this.master = this.ctx.createGain();
         this.master.gain.value = 0.55;
-        this.master.connect(this.ctx.destination);
+        /* master -> analyser -> destination, so playback is measurable
+           (window.__audio.level()) and not just assumed */
+        this.analyser = this.ctx.createAnalyser();
+        this.analyser.fftSize = 2048;
+        this.master.connect(this.analyser);
+        this.analyser.connect(this.ctx.destination);
         this.started = true;
+        var self = this;
+        this.ctx.onstatechange = function () { refreshMuteBtn(); };
+        /* a context created outside a user gesture starts 'suspended' and
+           stays silent forever — always try to resume right away; init()
+           is called from click handlers, so this normally lands running */
+        this.resume();
         this.wind();
         this.scheduleBirds();
       } catch (e) { if (window.console) console.warn('[campus] audio unavailable', e); }
+    },
+    resume: function () {
+      if (this.ctx && this.ctx.state !== 'running') {
+        var p = this.ctx.resume();
+        if (p && p.catch) p.catch(function () {});
+      }
+    },
+    /* actually audible right now — the mute label follows this, never the
+       intent flag alone, so a suspended context cannot fake "sound on" */
+    audible: function () {
+      return !!(this.ctx && this.ctx.state === 'running' && !this.muted && this.master && this.master.gain.value > 0);
+    },
+    level: function () {
+      if (!this.analyser) return 0;
+      var a = new Float32Array(this.analyser.fftSize);
+      this.analyser.getFloatTimeDomainData(a);
+      var s = 0;
+      for (var i = 0; i < a.length; i++) s += a[i] * a[i];
+      return Math.sqrt(s / a.length);
     },
     setZone: function (z) { this.zone = z; },
     setRain: function (on) {
@@ -4924,7 +4989,7 @@
         this.rainGain = this.ctx.createGain(); this.rainGain.gain.value = 0;
         src.connect(f); f.connect(this.rainGain); this.rainGain.connect(this.master);
         src.start();
-        this.rainGain.gain.linearRampToValueAtTime(0.05, this.ctx.currentTime + 1.2);
+        this.rainGain.gain.linearRampToValueAtTime(0.13, this.ctx.currentTime + 1.2);
       } else if (!on && this.rainGain) {
         var g = this.rainGain; this.rainGain = null;
         g.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.8);
@@ -4940,8 +5005,14 @@
     wind: function () {
       var src = this.ctx.createBufferSource();
       src.buffer = this.noiseBuffer(); src.loop = true;
-      var f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 320;
-      this.windGain = this.ctx.createGain(); this.windGain.gain.value = 0.016;
+      var f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
+      /* the old 0.016 gain left the wind bed at roughly -65 dBFS after the
+         lowpass ate the noise energy — present in the graph, inaudible in
+         the room. 0.30 base with a slow gust LFO lands near -35 dBFS. */
+      this.windGain = this.ctx.createGain(); this.windGain.gain.value = 0.3;
+      var lfo = this.ctx.createOscillator(), lfoG = this.ctx.createGain();
+      lfo.type = 'sine'; lfo.frequency.value = 0.07; lfoG.gain.value = 0.11;
+      lfo.connect(lfoG); lfoG.connect(this.windGain.gain); lfo.start();
       src.connect(f); f.connect(this.windGain); this.windGain.connect(this.master);
       src.start();
     },
@@ -4958,7 +5029,7 @@
         o.frequency.exponentialRampToValueAtTime(f0 * 0.92, t0 + 0.09 * (i + 1) + 0.05);
       }
       g.gain.setValueAtTime(0, t0);
-      g.gain.linearRampToValueAtTime(0.035, t0 + 0.03);
+      g.gain.linearRampToValueAtTime(0.09, t0 + 0.03);
       g.gain.linearRampToValueAtTime(0, t0 + 0.09 * n + 0.12);
       o.connect(g); g.connect(this.master);
       o.start(t0); o.stop(t0 + 0.09 * n + 0.2);
@@ -4971,7 +5042,7 @@
         o.type = 'sine'; o.frequency.value = 4300;
         var ts = t0 + i * 0.09;
         g.gain.setValueAtTime(0, ts);
-        g.gain.linearRampToValueAtTime(0.012, ts + 0.015);
+        g.gain.linearRampToValueAtTime(0.03, ts + 0.015);
         g.gain.linearRampToValueAtTime(0, ts + 0.06);
         o.connect(g); g.connect(this.master);
         o.start(ts); o.stop(ts + 0.08);
@@ -4999,23 +5070,36 @@
       src.buffer = this.noiseBuffer();
       var f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 480 + Math.random() * 160;
       var g = this.ctx.createGain();
-      g.gain.setValueAtTime(0.05, t0);
+      g.gain.setValueAtTime(0.09, t0);
       g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
       src.connect(f); f.connect(g); g.connect(this.master);
       src.start(t0, Math.random() * 1.2, 0.12);
     },
     toggleMute: function () {
       this.muted = !this.muted;
+      if (!this.muted) this.resume();
       if (this.master) this.master.gain.value = this.muted ? 0 : 0.55;
       return this.muted;
     }
   };
   window.__audio = AudioEngine;
   var muteBtn = document.getElementById('muteBtn');
+  /* the label tells the truth about playback: "on" only when the context
+     is running, unmuted and the master gain is up */
+  function refreshMuteBtn() {
+    muteBtn.textContent = AudioEngine.audible() ? UI[lang].soundOn : UI[lang].soundOff;
+  }
   muteBtn.addEventListener('click', function () {
     AudioEngine.init();
-    var m = AudioEngine.toggleMute();
-    muteBtn.textContent = m ? UI[lang].soundOff : UI[lang].soundOn;
+    /* if the context never actually started, this click is the gesture
+       that wakes it — resume instead of toggling the mute flag */
+    if (AudioEngine.ctx && AudioEngine.ctx.state !== 'running' && !AudioEngine.muted) {
+      AudioEngine.resume();
+      refreshMuteBtn();
+      return;
+    }
+    AudioEngine.toggleMute();
+    refreshMuteBtn();
   });
 
   /* ================= language ================= */
@@ -5032,12 +5116,13 @@
     document.getElementById('tourBtn').textContent = u.tour;
     document.getElementById('help').textContent = u.help;
     resumeChip.textContent = u.resume;
+    document.getElementById('lockhint').textContent = u.lockHint;
     searchInput.placeholder = u.searchPh;
     rainBtn.textContent = u.rain;
     jacBtn.textContent = u.jac;
     document.getElementById('photoBtn').textContent = u.photo;
     document.getElementById('viewModeBtn').textContent = viewMode === 'tp' ? u.vmTp : u.vmFp;
-    muteBtn.textContent = AudioEngine.muted ? u.soundOff : u.soundOn;
+    refreshMuteBtn();
     var btns = todSeg.querySelectorAll('button');
     var order = ['day', 'dusk', 'night'];
     for (var i = 0; i < btns.length; i++) btns[i].textContent = u[order[i]];
@@ -5058,6 +5143,8 @@
     document.getElementById('start').style.display = 'none';
     document.getElementById('crosshair').style.display = 'block';
     AudioEngine.init();
+    AudioEngine.resume(); // inside the start-click gesture: context must be running before the walk begins
+    refreshMuteBtn();
     if (langsonC) flyTo(58, 132, langsonC[0], langsonC[1]);
     else if (park) flyTo(park.cx + 40, -(park.cy - 60), park.cx, park.cy);
     tryLock();
