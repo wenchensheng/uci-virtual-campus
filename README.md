@@ -16,7 +16,7 @@ Built by a UC Irvine alumnus (B.A. 2019) now living in Buffalo, NY — a way to 
 - Ring Road shuttle buses, pedestrians, cyclists — and the rabbits of Aldrich Park
 - **Three enterable interiors**: the Langson Library reading room, a student-center food court, a physics lecture hall
 - Bilingual landmark story cards with licensed real photos, and a five-stop **Alumni Memory Line** tour
-- Big-map teleport, building search, and a photo mode with aUC Irvine frame
+- Big-map teleport, building search, and a photo mode with a UC Irvine frame
 
 ## Controls
 
