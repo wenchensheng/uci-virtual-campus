@@ -44,6 +44,32 @@
       .lbl.hasinfo:hover { background: rgba(37, 84, 158, .8); }
       .lbl .enfb { font-size: 9px; vertical-align: super; color: #ffd968; margin-left: 3px; letter-spacing: .05em; }
 
+      /* ---------- speech bubbles (NPC chatter + greetings) ---------- */
+      #bubbles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; }
+      .bub {
+        position: absolute; left: 0; top: 0; transform: translate(-50%, -100%);
+        max-width: 210px; white-space: normal; text-align: center;
+        font-size: 12.5px; line-height: 1.45; letter-spacing: .01em;
+        color: #12233f; background: rgba(255, 253, 246, .96);
+        padding: 6px 10px 7px; border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(6, 18, 38, .35);
+        opacity: 0; transition: opacity .45s ease;
+      }
+      .bub::after {
+        content: ""; position: absolute; left: 50%; bottom: -6px; width: 9px; height: 9px;
+        transform: translateX(-50%) rotate(45deg);
+        background: rgba(255, 253, 246, .96);
+      }
+      .bub.greet { background: rgba(255, 240, 196, .97); }
+      .bub.greet::after { background: rgba(255, 240, 196, .97); }
+
+      /* ---------- contextual action prompt (climb / descend) ---------- */
+      #prompt {
+        left: 50%; transform: translateX(-50%);
+        bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 92px);
+        display: none; z-index: 6; border-color: rgba(253,185,18,.8); color: #ffe9ad; font-weight: 600;
+      }
+
       /* ---------- HUD ---------- */
       .hud { position: fixed; z-index: 5; }
       .chip {
@@ -303,6 +329,12 @@
       }
       #start h1 .en { display: block; font-size: clamp(15px, 3vw, 20px); letter-spacing: .34em; font-weight: 400; color: #bcd2f5; margin-bottom: 14px; }
       #start .sub { font-size: 15px; line-height: 1.7; color: #d7e2f4; margin: 12px 0 4px; }
+      #start .unofficial {
+        display: inline-block; margin: 13px auto 0; padding: 7px 18px;
+        font-size: 13.5px; font-weight: 700; letter-spacing: .03em; line-height: 1.5;
+        color: #ffe9ad; background: rgba(253, 185, 18, .16);
+        border: 1.5px solid rgba(253, 185, 18, .9); border-radius: 999px;
+      }
       #start .stats { font-size: 12.5px; letter-spacing: .1em; color: rgba(215,226,244,.85); margin: 16px 0 28px; line-height: 1.8; }
       #startBtn {
         appearance: none; border: 0; cursor: pointer;
@@ -347,8 +379,8 @@
       @media (max-width: 640px) {
         #mapwrap { width: 118px; height: 118px; }
         #views { max-width: 100vw; right: 12px; }
-        #topbar { top: calc(max(12px, env(safe-area-inset-top)) + 96px); max-width: 100vw; }
-        #searchwrap { top: calc(max(12px, env(safe-area-inset-top)) + 188px); width: min(280px, 72vw); }
+        #topbar { top: calc(max(12px, env(safe-area-inset-top)) + 184px); max-width: 100vw; }
+        #searchwrap { top: calc(max(12px, env(safe-area-inset-top)) + 278px); width: min(280px, 72vw); }
         .chip { padding: 0 10px; font-size: 12px; height: 34px; min-height: 34px; }
         .seg button { padding: 0 8px; font-size: 12px; height: 34px; min-height: 34px; }
         #help { display: none; }
@@ -360,6 +392,7 @@
   <body>
     <div id="scene"></div>
     <div id="labels"></div>
+    <div id="bubbles"></div>
 
     <div id="crosshair" class="hud"></div>
 
@@ -370,6 +403,8 @@
       <button class="chip" id="homeBtn" type="button">回朗森广场</button>
       <button class="chip" id="tourBtn" type="button">校友回忆线</button>
       <button class="chip" id="viewModeBtn" type="button">视角 · 三人称</button>
+      <button class="chip" id="skateBtn" type="button">滑板 · 上板 (B)</button>
+      <button class="chip" id="bikeBtn" type="button">自行车 · 上车 (C)</button>
     </div>
 
     <div id="topbar" class="hud">
@@ -417,6 +452,7 @@
     <div id="joy" class="hud"><div id="joyknob"></div></div>
     <div id="lockhint" class="hud">鼠标已锁定 · 按 Esc 或 P 释放鼠标</div>
     <button id="resume" class="hud chip" type="button">已暂停 · 点击继续漫游</button>
+    <button id="prompt" class="hud chip" type="button"></button>
 
     <div id="card" role="dialog" aria-modal="false">
       <button id="cardClose" type="button" aria-label="关闭">✕</button>
@@ -449,6 +485,7 @@
         </svg>
         <div class="rule"></div>
         <h1><span class="en">UNIVERSITY OF CALIFORNIA, IRVINE</span>UC Irvine · 云逛校园</h1>
+        <p class="unofficial">非官方校友作品 · Unofficial fan project — not affiliated with UC Irvine</p>
         <p class="sub">本科四年，我最熟悉的声音是穿过 Aldrich Park 时桉树叶的响动，<br />最熟悉的画面是傍晚朗森图书馆一层层亮起来的灯。<br />毕业之后回不去的日子，就把母校装进浏览器——带你走一遍我走过的路。</p>
         <p class="stats">1,131 栋建筑 · 1,402 棵树 · 196 栋有名建筑<br />数据来源：OpenStreetMap 开放地图数据</p>
         <div id="loadwrap">
@@ -457,7 +494,7 @@
         </div>
         <button id="startBtn" type="button" disabled>开始漫游</button>
         <div style="margin-top:16px"><span style="font-size:12.5px;color:rgba(207,220,242,.85)">给你的角色选件上衣：</span><button class="sw sel" data-av="0" type="button" style="background:#25549e" aria-label="UCI 蓝"></button><button class="sw" data-av="1" type="button" style="background:#fdb912" aria-label="校金色"></button><button class="sw" data-av="2" type="button" style="background:#e8e3d8" aria-label="白色"></button></div>
-        <p class="controls-hint" id="startHint">电脑：WASD / 方向键 + 鼠标漫游，空格跳跃 · 手机：拖动屏幕看向，右下摇杆移动<br />点金色地标标签，或走近一栋楼，听听它的故事；「校友回忆线」带你走完五站。<br />朗森阅览室、学生中心食堂、物理科学讲堂都留了金色门框——走过去就能推门进去。<br />漫游默认是第三人称——能看见自己的角色在校园里走；按 V 切换第一人称。<br />点左下角小地图会展开大地图，在图上点任意位置即可传送过去。<br />桌面：点击开始漫游后鼠标锁定环视，按 Esc 或 P 释放。</p>
+        <p class="controls-hint" id="startHint">电脑：WASD / 方向键 + 鼠标漫游，空格跳跃 · 手机：拖动屏幕看向，右下摇杆移动<br />点金色地标标签，或走近一栋楼，听听它的故事；「校友回忆线」带你走完五站。<br />朗森阅览室、学生中心食堂、物理科学讲堂都留了金色门框——走过去就能推门进去。<br />漫游默认是第三人称——能看见自己的角色在校园里走；按 V 切换第一人称。<br />点左下角小地图会展开大地图，在图上点任意位置即可传送过去。<br />桌面：点击开始漫游后鼠标锁定环视，按 Esc 或 P 释放。<br />新玩法：按 B 踩上滑板在 Ring Road 上滑行（草地滑不动）；按 C 骑上自行车（比滑板更快，草地同样骑不动）；走近公园边的大树按 E 爬上树杈，坐着看公园；走近同学，他们会跟你打招呼；在巴士站台等 Anteater Express 停稳，按 E 上车，跟着环线坐一圈，任意时刻按 E 下车。</p>
         <svg class="anteater" width="150" height="52" viewBox="0 0 150 52" aria-hidden="true">
           <path fill="#bcd2f5" d="M8 34 L26 30 Q30 18 46 13 Q66 7 84 12 Q104 17 112 26 L132 20 Q140 18 141 23 Q142 28 134 31 L116 36 Q118 44 116 48 L108 48 Q109 42 106 37 L92 39 Q90 44 90 48 L82 48 Q82 43 80 39 L52 39 Q50 44 50 48 L42 48 Q43 42 41 37 L24 40 Q14 41 8 34 Z"/>
           <circle cx="126" cy="25" r="1.8" fill="#0a1a33"/>
@@ -623,7 +660,7 @@
     zh: { park: 'Aldrich Park 全景', ring: 'Ring Road', langson: 'Langson Library 前', tour: '校友回忆线',
           day: '白天', dusk: '黄昏', night: '夜晚', rain: '雨天', jac: '蓝花楹', photo: '拍照', vmTp: '视角 · 三人称', vmFp: '视角 · 一人称',
           soundOn: '声音 开', soundOff: '声音 关',
-          help: 'WASD / 方向键 移动 · 鼠标看向 · Shift 疾跑 · 空格 跳跃 · 1/2/3 视角 · V 人称 · K 中英切换 · 点小地图放大选点传送',
+          help: 'WASD / 方向键 移动 · 鼠标看向 · Shift 疾跑 · 空格 跳跃 · 1/2/3 视角 · V 人称 · K 中英切换 · B 上/下 滑板 · C 上/下 自行车 · 走近大树按 E 爬树 · 巴士站台等车、按 E 乘车 · 点小地图放大选点传送',
           teleported: '已传送到所点位置',
           home: '回朗森广场', mapTitle: '校园地图 · 点任意位置传送',
           mapHint: '点地图任意位置即可传送 · 点面板外、✕ 或按 Esc 关闭（不传送）', mapLabel: '点开大地图选点',
@@ -639,11 +676,16 @@
           lectureIn: '你走进了物理科学讲堂 — 阶梯教室空着，找个座位坐一会儿，出口在身后。',
           lectureOut: '回到物理科学区，环路就在前面。',
           savedPhoto: '照片已保存 — UC Irvine · ',
-          notFound: '没有找到这栋建筑', tourDone: '回忆线走完了 — Zot! Zot! Zot!' },
+          notFound: '没有找到这栋建筑', tourDone: '回忆线走完了 — Zot! Zot! Zot!',
+          climbHint: '按 E 爬树 · 树杈上能坐着看公园', descendHint: '按 E 下一层 · 空格 跳下来', topHint: '到树顶啦 · 按 E 一层层下去',
+          grassMsg: '草地滑不动 — 回到步道上再滑', boardBtn: '滑板 · 上板 (B)', boardBtnOn: '滑板 · 收板 (B)',
+          bikeBtn: '自行车 · 上车 (C)', bikeBtnOn: '自行车 · 下车 (C)', bikeGrassMsg: '草地骑不动 — 回到步道上再骑',
+          busInHint: '按 E 上车 · Anteater Express 到了', busOutHint: '按 E 下车 · 正在乘坐 Anteater Express',
+          busOn: '上车了 — 坐稳，跟着环线看一圈校园', busOff: '下车了', busStop: '到站：' },
     en: { park: 'Aldrich Park Panorama', ring: 'Ring Road', langson: 'Langson Library', tour: 'Alumni Memory Walk',
           day: 'Day', dusk: 'Dusk', night: 'Night', rain: 'Rain', jac: 'Jacaranda', photo: 'Photo', vmTp: 'View · 3rd person', vmFp: 'View · 1st person',
           soundOn: 'Sound On', soundOff: 'Muted',
-          help: 'WASD / Arrows to walk · Mouse to look · Shift to run · Space to hop · 1/2/3 views · V person · K for 中文 · Tap the minimap to open the big map',
+          help: 'WASD / Arrows to walk · Mouse to look · Shift to run · Space to hop · 1/2/3 views · V person · K for 中文 · B skateboard · C bicycle · E near a big tree to climb it · E at a bus stop to ride the Anteater Express · Tap the minimap to open the big map',
           teleported: 'Teleported to the tapped spot',
           home: 'Langson Plaza', mapTitle: 'Campus Map · Tap anywhere to go there',
           mapHint: 'Tap any spot to teleport · Tap outside, ✕ or Esc to close without going', mapLabel: 'TAP TO OPEN MAP',
@@ -659,7 +701,12 @@
           lectureIn: 'You stepped into the Physical Sciences lecture hall — rows of empty seats; the way out is behind you.',
           lectureOut: 'Back in the physical sciences quad, with Ring Road ahead.',
           savedPhoto: 'Photo saved — UC Irvine · ',
-          notFound: 'No building matches that', tourDone: 'That is the whole walk — Zot! Zot! Zot!' }
+          notFound: 'No building matches that', tourDone: 'That is the whole walk — Zot! Zot! Zot!',
+          climbHint: 'Press E to climb · sit in the branches over the park', descendHint: 'E to climb down a level · Space to hop off', topHint: 'Top branch · E to head back down',
+          grassMsg: 'Too soft — boards need pavement', boardBtn: 'Skateboard · Hop on (B)', boardBtnOn: 'Skateboard · Hop off (B)',
+          bikeBtn: 'Bicycle · Mount (C)', bikeBtnOn: 'Bicycle · Dismount (C)', bikeGrassMsg: 'Grass is slow going — back to the path',
+          busInHint: 'Press E to board · the Anteater Express is here', busOutHint: 'Press E to get off · riding the Anteater Express',
+          busOn: 'All aboard — sit back and watch the campus roll by', busOff: 'Stepped off the bus', busStop: 'Now arriving: ' }
   };
   var lang = 'zh';
   var LANDMARKS = { 'Langson Library': 1, 'Aldrich Hall': 1, 'Student Center': 1,
@@ -1207,16 +1254,27 @@
   var collGrid = {};   // "gx,gz" -> [collider idx]
   var buildingMeta = {}; // name -> {cx, cz(data y), w, d, h}
 
-  function registerCollider(pts) {
+  function registerCollider(pts, hgt) {
+    /* v12 fix (穿模 root cause #1): colliders used to be the RAW OSM footprint,
+       so a character whose centre stayed outside could still swing shoulders /
+       hips through the wall plane, and landmark massing (rotundas, towers)
+       can stand slightly proud of its OSM ring. Every footprint is now pushed
+       OUTWARD by 0.45 m from its centroid before registration — the margin
+       applies to all 1,100+ buildings, not just the named landmarks. */
+    var ccx = 0, ccz = 0;
+    for (var ci = 0; ci < pts.length; ci++) { ccx += pts[ci][0]; ccz += -pts[ci][1]; }
+    ccx /= pts.length; ccz /= pts.length;
     var poly = [], minx = 1e9, maxx = -1e9, minz = 1e9, maxz = -1e9;
     for (var i = 0; i < pts.length; i++) {
       var x = pts[i][0], z = -pts[i][1];
+      var ex = x - ccx, ez = z - ccz, el = Math.hypot(ex, ez);
+      if (el > 0.01) { x += ex / el * 0.45; z += ez / el * 0.45; }
       poly.push([x, z]);
       if (x < minx) minx = x; if (x > maxx) maxx = x;
       if (z < minz) minz = z; if (z > maxz) maxz = z;
     }
     var idx = colliders.length;
-    colliders.push({ poly: poly, minx: minx, maxx: maxx, minz: minz, maxz: maxz });
+    colliders.push({ poly: poly, minx: minx, maxx: maxx, minz: minz, maxz: maxz, h: hgt || 30 });
     var CELL = 48;
     var gx0 = Math.floor(minx / CELL), gx1 = Math.floor(maxx / CELL);
     var gz0 = Math.floor(minz / CELL), gz1 = Math.floor(maxz / CELL);
@@ -1235,6 +1293,11 @@
   }
   var CELL = 48;
   function resolveCollision(pos) {
+    /* two passes: a single pass could push a point out of one wall segment
+       straight into the next segment of the same corner (v12 fix) */
+    resolveCollisionPass(pos); resolveCollisionPass(pos);
+  }
+  function resolveCollisionPass(pos) {
     var key = Math.floor(pos.x / CELL) + ',' + Math.floor(pos.z / CELL);
     var list = collGrid[key]; if (!list) return;
     for (var li = 0; li < list.length; li++) {
@@ -1252,13 +1315,509 @@
         if (d2 < bd) { bd = d2; best = [px, pz]; }
       }
       if (best) {
+        /* v13 fix （穿墙 true root cause): (ox,oz) points from the nearest
+           edge point TOWARD pos — i.e. INTO the building, since pos is
+           inside. v12 ADDED 0.55 m along that vector, which parked the
+           body just INSIDE the wall plane; from there the walker could
+           roam the whole interior, always re-placed 0.55 m off the
+           nearest wall, and stroll out the far side. That is exactly the
+           walk-through-walls the user hit on real hardware — the solver
+           ran every frame, it just ejected in the wrong direction.
+           Place the point OUTSIDE the edge instead: the footprint already
+           carries the 0.45 m body margin from registerCollider, so ending
+           0.06 m past the expanded edge keeps the visible body off the
+           real wall face. */
         var ox = pos.x - best[0], oz = pos.z - best[1];
         var ol = Math.hypot(ox, oz);
-        if (ol < 0.001) { ox = pos.x - (c.minx + c.maxx) / 2; oz = pos.z - (c.minz + c.maxz) / 2; ol = Math.hypot(ox, oz) || 1; }
-        pos.x = best[0] + (ox / ol) * 0.55;
-        pos.z = best[1] + (oz / ol) * 0.55;
+        if (ol < 0.001) {
+          // pos sits exactly on the edge: use the outward direction
+          // (away from the footprint centre) instead
+          ox = best[0] - (c.minx + c.maxx) / 2; oz = best[1] - (c.minz + c.maxz) / 2;
+          ol = Math.hypot(ox, oz) || 1;
+          pos.x = best[0] + (ox / ol) * 0.06;
+          pos.z = best[1] + (oz / ol) * 0.06;
+        } else {
+          pos.x = best[0] - (ox / ol) * 0.06;
+          pos.z = best[1] - (oz / ol) * 0.06;
+        }
       }
     }
+  }
+
+  /* ================= v12: prop colliders + camera occlusion =================
+     Root causes of the clipping the user kept hitting, found by reading the
+     v11 code paths end to end:
+       (a) the third-person camera only tested its END point against building
+           footprints, at 4 fixed distance fractions — a wall corner, a thin
+           block or a tree canopy crossing the middle of the segment still
+           swallowed the camera;
+       (b) trees, benches, lamp posts and the statue had NO colliders at all,
+           so the player (and the avatar's shoulders) walked straight through
+           trunks and furniture;
+       (c) pedestrians never called the collision solver — their OSM path
+           polylines cut corners through footprints and trunks;
+       (d) building colliders were the raw footprint with no body margin.
+     (d) is fixed in registerCollider above; (b)+(c) use the circle-prop grid
+     below; (a) is fixed by camBlockedAt + the segment march in
+     placeTPCamera. */
+  var propGrid = {}, propList = [];
+  function addProp(x, z, r) {
+    var idx = propList.length;
+    propList.push({ x: x, z: z, r: r });
+    var CELLP = 24, rr = r + 0.5;
+    var gx0 = Math.floor((x - rr) / CELLP), gx1 = Math.floor((x + rr) / CELLP);
+    var gz0 = Math.floor((z - rr) / CELLP), gz1 = Math.floor((z + rr) / CELLP);
+    for (var gx = gx0; gx <= gx1; gx++) for (var gz = gz0; gz <= gz1; gz++) {
+      var key = gx + ',' + gz;
+      (propGrid[key] = propGrid[key] || []).push(idx);
+    }
+  }
+  function resolveProps(pos, pr) {
+    var key = Math.floor(pos.x / 24) + ',' + Math.floor(pos.z / 24);
+    var list = propGrid[key]; if (!list) return;
+    for (var i = 0; i < list.length; i++) {
+      var p = propList[list[i]];
+      var dx = pos.x - p.x, dz = pos.z - p.z;
+      var rr = p.r + pr, d2 = dx * dx + dz * dz;
+      if (d2 >= rr * rr || d2 === 0) continue;
+      var d = Math.sqrt(d2);
+      pos.x = p.x + dx / d * rr; pos.z = p.z + dz / d * rr;
+    }
+  }
+
+  /* ================= v13: player <-> pedestrian body collision =================
+     v12 had NO player/people separation at all （穿人）: the player walked
+     straight through walkers, chat groups and seated students. Bodies are
+     ~0.4 m in radius, so two centres stop BODY_D = 0.8 m apart.
+       - Player side (resolvePeople, run from resolveBody): pushes only the
+         PLAYER out of every nearby body — walkers (agents kind 0, incl.
+         ones paused mid-greet), chat-group members (they never move) and
+         ground-level statics (bench / lawn sitters; the tree reader is up
+         in the branches and skipped). Chat circles stay passable: each
+         member blocks only its own 0.8 m disc, so the player can slip
+         between members or walk around the group.
+       - NPC side (in updatePeople): every agent sidesteps around the
+         player, so a pedestrian also steps aside for a player standing
+         in their path instead of walking through them. Cyclists and
+         skaters (kind 1/2) yield on their side only, with a wider berth —
+         they never shove the player.
+     resolveBody re-runs resolveCollision after the people pass, so a body
+     push can never shove the player into a wall. */
+  var BODY_D = 0.8;
+  function pushOutOf(pos, px, pz, dist) {
+    var dx = pos.x - px, dz = pos.z - pz;
+    var d2 = dx * dx + dz * dz;
+    if (d2 >= dist * dist) return;
+    if (d2 < 1e-6) { dx = 1; dz = 0; d2 = 1; }
+    var d = Math.sqrt(d2);
+    pos.x = px + dx / d * dist;
+    pos.z = pz + dz / d * dist;
+  }
+  function resolvePeople(pos) {
+    var i, a, s;
+    for (i = 0; i < agents.length; i++) {
+      a = agents[i];
+      if (a.kind !== 0 || a.x === undefined) continue; // riders yield on their own side
+      pushOutOf(pos, a.x, a.z, BODY_D);
+    }
+    for (i = 0; i < groupMembers.length; i++) pushOutOf(pos, groupMembers[i].x, groupMembers[i].z, BODY_D);
+    for (i = 0; i < statics.length; i++) {
+      s = statics[i];
+      if (s.y > 0.6) continue; // up in a tree, not on the walking plane
+      pushOutOf(pos, s.x, s.z, BODY_D);
+    }
+  }
+  function resolveBody(pos) {
+    resolveCollision(pos);
+    resolveProps(pos, 0.32);
+    resolvePeople(pos);
+    resolveCollision(pos); // a body push must never end inside a wall
+  }
+  /* Substepped locomotion: top speeds are high (sprint 30 m/s, board
+     ~30 m/s, bike ~38 m/s) and dt clamps at 0.05 s, so one frame can step
+     ~1.9 m. Resolving only the end point lets a fast step jump a thin
+     footprint outright, or land past a wall's midline so the nearest-edge
+     ejection exits the far side. Steps of <=0.22 m keep every
+     intermediate point inside the solver's reach. */
+  function moveBody(dx, dz) {
+    var dist = Math.hypot(dx, dz);
+    if (!(dist > 0)) return;
+    var steps = Math.min(24, Math.max(1, Math.ceil(dist / 0.22)));
+    var sx = dx / steps, sz = dz / steps;
+    for (var i = 0; i < steps; i++) {
+      playerPos.x += sx; playerPos.z += sz;
+      resolveBody(playerPos);
+    }
+  }
+  var camTrees = [], camTreeGrid = {};
+  function buildPropColliders() {
+    propGrid = {}; propList = []; camTrees = []; camTreeGrid = {};
+    var i, td, key;
+    for (i = 0; i < treeData.length; i++) {
+      td = treeData[i];
+      if (!td.mesh) continue;
+      addProp(td.x, td.z, 0.30 * td.sx + 0.16);
+      key = Math.floor(td.x / 24) + ',' + Math.floor(td.z / 24);
+      (camTreeGrid[key] = camTreeGrid[key] || []).push(camTrees.length);
+      camTrees.push(td);
+    }
+    for (i = 0; i < benchSpots.length; i++) addProp(benchSpots[i][0], -benchSpots[i][1], 0.95);
+    if (lampPts.length) { // lamp posts, thinned exactly like addLamps
+      var stride = Math.max(1, Math.floor(lampPts.length / 3 / 130));
+      for (i = 0; i < lampPts.length; i += 3 * stride) addProp(lampPts[i], lampPts[i + 2], 0.20);
+    }
+    var bren = buildingMeta['Bren Events Center'];
+    if (bren) {
+      var sx2 = bren.cx + bren.w / 2 + 8, sz2 = -bren.cy;
+      addProp(sx2, sz2, 2.55);
+      key = Math.floor(sx2 / 24) + ',' + Math.floor(sz2 / 24);
+      (camTreeGrid[key] = camTreeGrid[key] || []).push(camTrees.length);
+      camTrees.push({ statue: true, x: sx2, z: sz2, sx: 1, sy: 1, sz: 1, type: -1 });
+    }
+  }
+  function camBlockedAt(x, y, z) {
+    var key = Math.floor(x / CELL) + ',' + Math.floor(z / CELL);
+    var list = collGrid[key], i, c;
+    if (list) for (i = 0; i < list.length; i++) {
+      c = colliders[list[i]];
+      if (x < c.minx || x > c.maxx || z < c.minz || z > c.maxz) continue;
+      if (y < (c.h || 30) + 0.2 && pointInPoly(x, z, c.poly)) return true;
+    }
+    var gx0 = Math.floor(x / 24), gz0 = Math.floor(z / 24);
+    for (var gx = gx0 - 1; gx <= gx0 + 1; gx++) for (var gz = gz0 - 1; gz <= gz0 + 1; gz++) {
+      var tl = camTreeGrid[gx + ',' + gz];
+      if (!tl) continue;
+      for (i = 0; i < tl.length; i++) {
+        var td = camTrees[tl[i]];
+        if (climb.mode !== 'idle' && climb.tree === td) continue; // your own tree, while you sit in it
+        var dx = x - td.x, dz = z - td.z;
+        if (td.statue) { if (dx * dx + dz * dz < 6.8 && y < 5.6) return true; continue; }
+        var tr = 0.34 * td.sx + 0.18;
+        if (dx * dx + dz * dz < tr * tr && y < 2.75 * td.sy) return true;
+        var cy, ry, rxz;
+        if (td.type === 0) { cy = 4.35 * td.sy; ry = 1.85 * td.sy; rxz = 2.5 * td.sx; }
+        else if (td.type === 1) { cy = 3.9 * td.sy; ry = 2.6 * td.sy; rxz = 2.0 * td.sx; }
+        else if (td.type === 2) { cy = 5.0 * td.sy; ry = 1.15 * td.sy; rxz = 3.5 * td.sx; }
+        else continue; // palm fronds are too thin to be worth blocking on
+        var ex = dx / rxz, ey = (y - cy) / ry, ez = dz / (rxz * ((td.sz / td.sx) || 1));
+        if (ex * ex + ey * ey + ez * ez < 1) return true;
+      }
+    }
+    return false;
+  }
+
+  /* ---- ground truth for the skateboard: hard path cells vs lawn polygons ---- */
+  var pathCells = {};
+  var greenBB = null;
+  function isGrassSurface(x, z) {
+    if (pathCells[Math.floor(x / 6) + ',' + Math.floor(z / 6)]) return false;
+    if (!greenBB) {
+      greenBB = [];
+      for (var i = 0; i < D.greens.length; i++) {
+        var g = D.greens[i], mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+        for (var j = 0; j < g.length; j++) { mnx = Math.min(mnx, g[j][0]); mxx = Math.max(mxx, g[j][0]); mny = Math.min(mny, g[j][1]); mxy = Math.max(mxy, g[j][1]); }
+        greenBB.push({ poly: g, mnx: mnx, mxx: mxx, mny: mny, mxy: mxy });
+      }
+    }
+    var dy = -z;
+    for (i = 0; i < greenBB.length; i++) {
+      var b = greenBB[i];
+      if (x < b.mnx || x > b.mxx || dy < b.mny || dy > b.mxy) continue;
+      if (pointInPoly(x, dy, b.poly)) return true;
+    }
+    return false;
+  }
+
+  /* ================= v12: climbable trees ================= */
+  var climbTrees = null;
+  var climb = { mode: 'idle', tree: null, level: -1, t: 0, dur: 1, fx: 0, fy: 0, fz: 0, tx: 0, ty: 0, tz: 0, nextMode: 'idle', nextLevel: -1 };
+  function ensureClimbTrees() {
+    if (climbTrees) return climbTrees;
+    climbTrees = [];
+    if (!treeData.length || !park) return climbTrees;
+    var pcx = park.cx, pcz = -park.cy, cand = [];
+    for (var i = 0; i < treeData.length; i++) {
+      var td = treeData[i];
+      if (!td.mesh || td.sc < 0.95) continue;
+      if (td.type !== 0 && td.type !== 2) continue; // broadleaf + umbrella only: real branches
+      if (Math.hypot(td.x - pcx, td.z - pcz) > 265) continue;
+      cand.push(td);
+    }
+    cand.sort(function (a, b) { return b.sc - a.sc; });
+    var maxN = isTouch ? 10 : 12;
+    for (i = 0; i < cand.length && climbTrees.length < maxN; i++) {
+      var t2 = cand[i], ok = true;
+      for (var j = 0; j < climbTrees.length; j++) if (Math.hypot(t2.x - climbTrees[j].x, t2.z - climbTrees[j].z) < 26) { ok = false; break; }
+      if (!ok) continue;
+      var landings = [], hs = t2.type === 0 ? [2.15, 3.05, 3.95] : [2.9, 3.8];
+      for (var k = 0; k < hs.length; k++) {
+        var ang = k * 2.15 + t2.x * 0.013 + t2.z * 0.007;
+        landings.push({ x: t2.x + Math.cos(ang) * 0.62, z: t2.z + Math.sin(ang) * 0.62, y: hs[k] * t2.sy });
+      }
+      t2.landings = landings;
+      climbTrees.push(t2);
+    }
+    return climbTrees;
+  }
+  function climbAnimTo(x, y, z, dur, nextMode, nextLevel) {
+    climb.fx = playerPos.x; climb.fy = playerPos.y; climb.fz = playerPos.z;
+    climb.tx = x; climb.ty = y; climb.tz = z;
+    climb.t = 0; climb.dur = Math.max(0.3, dur);
+    climb.mode = 'anim'; climb.nextMode = nextMode; climb.nextLevel = nextLevel;
+  }
+  function startClimb(tree) {
+    if (climb.mode !== 'idle' || !tree || !tree.landings) return;
+    if (board.on) setBoard(false);
+    climb.tree = tree;
+    var top = tree.landings.length - 1;
+    var L = tree.landings[top];
+    climbAnimTo(L.x, L.y + EYE, L.z, 1.25, 'perched', top);
+  }
+  function climbGroundPoint() {
+    var tree = climb.tree, L = tree.landings[Math.max(0, climb.level)];
+    var dx = L.x - tree.x, dz = L.z - tree.z, d = Math.hypot(dx, dz) || 1;
+    return [tree.x + dx / d * 1.7, tree.z + dz / d * 1.7];
+  }
+  function climbDescend(jumpOff) {
+    if (climb.mode !== 'perched' || !climb.tree) return;
+    var tree = climb.tree;
+    if (!jumpOff && climb.level > 0) {
+      var L = tree.landings[climb.level - 1];
+      climbAnimTo(L.x, L.y + EYE, L.z, 0.8, 'perched', climb.level - 1);
+    } else {
+      var g = climbGroundPoint();
+      climbAnimTo(g[0], EYE, g[1], jumpOff ? 0.5 : 0.9, 'idle', -1);
+    }
+  }
+  function climbCancel() { // teleport / entering a room: land instantly, no anim
+    climb.mode = 'idle'; climb.tree = null; climb.level = -1;
+  }
+  function updateClimb(dt) {
+    if (climb.mode !== 'anim') return;
+    climb.t += dt / climb.dur;
+    var k = Math.min(1, climb.t);
+    var e = k * k * (3 - 2 * k);
+    playerPos.x = climb.fx + (climb.tx - climb.fx) * e;
+    playerPos.z = climb.fz + (climb.tz - climb.fz) * e;
+    // a gentle arc on the way up/down so it reads as climbing, not an elevator
+    playerPos.y = climb.fy + (climb.ty - climb.fy) * e + Math.sin(e * Math.PI) * 0.22;
+    if (k >= 1) {
+      playerPos.y = climb.ty;
+      climb.mode = climb.nextMode;
+      climb.level = climb.nextLevel;
+      if (climb.mode === 'idle') {
+        climb.tree = null;
+        resolveCollision(playerPos); resolveProps(playerPos, 0.32);
+      }
+    }
+  }
+  var promptEl = document.getElementById('prompt');
+  var promptMode = '';
+  function nearestClimbTree() {
+    var trees = ensureClimbTrees(), best = null, bd = 1.7;
+    for (var i = 0; i < trees.length; i++) {
+      var d = Math.hypot(trees[i].x - playerPos.x, trees[i].z - playerPos.z);
+      if (d < bd) { bd = d; best = trees[i]; }
+    }
+    return best;
+  }
+  function updatePrompt() {
+    if (!started) { if (promptMode) { promptMode = ''; promptEl.style.display = 'none'; } return; }
+    var mode = '', txt = '';
+    if (climb.mode === 'perched') { mode = 'down'; txt = UI[lang].descendHint; }
+    else if (ride.on) { mode = 'busout'; txt = UI[lang].busOutHint; }
+    else if (climb.mode === 'idle' && !interior.active && !cafe.active && !lecture.active && boardableBus()) { mode = 'busin'; txt = UI[lang].busInHint; }
+    else if (climb.mode === 'idle' && !interior.active && !cafe.active && !lecture.active && nearestClimbTree()) { mode = 'climb'; txt = UI[lang].climbHint; }
+    if (mode !== promptMode || (mode && promptEl.textContent !== txt)) {
+      promptMode = mode;
+      promptEl.style.display = mode ? 'block' : 'none';
+      if (mode) promptEl.textContent = txt;
+    }
+  }
+  function promptAction() {
+    if (bigMapOpen) return;
+    if (climb.mode === 'perched') { climbDescend(false); return; }
+    if (ride.on) { exitBus(); return; }
+    var bb = boardableBus();
+    if (bb) { enterBus(bb); return; }
+    if (climb.mode === 'idle') { var t = nearestClimbTree(); if (t) startClimb(t); }
+  }
+  promptEl.addEventListener('click', promptAction);
+
+  /* ================= v12: speech bubbles ================= */
+  var CHAT_LINES = [
+    { zh: '下节课在 Rowland，十分钟走得到吗…', en: 'Next class is in Rowland — ten minutes, doable?' },
+    { zh: '我刚在朗森把这一章看完了，爽', en: 'Just finished that chapter at Langson. Finally.' },
+    { zh: '中午去学生中心吃啥？排队好长', en: 'Lunch at the Student Center? The line is wild' },
+    { zh: '蓝花楹开了，公园那边全是紫的', en: 'The jacarandas are out — the park is all purple' },
+    { zh: '昨天在草坪上看到三只兔子！', en: 'Saw three rabbits on the lawn yesterday!' },
+    { zh: '期中周图书馆连个座都没有', en: 'Midterms week — not one free seat in the library' },
+    { zh: '下课去 Bren 看比赛不？', en: 'Game at the Bren after class?' },
+    { zh: '这门课的 curve 救了我一命', en: 'The curve in that class saved my GPA' },
+    { zh: '等下，作业是今晚交还是明晚？', en: 'Wait — is the homework due tonight or tomorrow?' },
+    { zh: '环路上那个骑车的差点撞到我', en: 'A cyclist on Ring Road nearly took me out' },
+    { zh: '教授说期末不考这一章，记一下', en: 'Prof said this chapter is not on the final — note it' },
+    { zh: 'Aldrich 的草坪晒太阳太舒服了', en: 'Lying on the Aldrich lawn is peak relaxation' },
+    { zh: '你抢到下学期的课了吗', en: 'Did you get your classes for next quarter?' },
+    { zh: '先去摸一下食蚁兽像，沾沾好运', en: 'Gonna rub the anteater statue for luck first' }
+  ];
+  var GREET_LINES = [
+    { zh: '嗨！赶课吗？朗森就往公园那边走', en: 'Hey! Langson is just past the park, that way' },
+    { zh: 'Zot! Zot! Zot!', en: 'Zot! Zot! Zot!' },
+    { zh: '第一次来 UCI？环路绕着公园走一圈，不会迷路', en: 'First time at UCI? Ring Road loops the park — you cannot get lost' },
+    { zh: '同学，学生中心二楼的咖啡还不错', en: 'The coffee upstairs at the Student Center is actually good' },
+    { zh: '看见兔子了吗？黄昏的时候最多', en: 'Seen the rabbits yet? Dusk is prime time' },
+    { zh: '摸食蚁兽的鼻子能沾好运，真的', en: 'Rub the anteater\u2019s nose for luck — it works' },
+    { zh: '这天气太适合在草坪上躺着了', en: 'Perfect lawn-napping weather, honestly' },
+    { zh: '你也是赶去上课的吗？', en: 'Rushing to class too?' },
+    { zh: '赶时间的话，踩滑板走环路最快', en: 'In a hurry? A board on Ring Road is the fastest way' },
+    { zh: '蓝花楹开的时候，记得去公园拍照', en: 'When the jacarandas bloom, the park is photo heaven' }
+  ];
+  var bubblePool = [], bubbleInit = false;
+  function initBubbles() {
+    if (bubbleInit) return; bubbleInit = true;
+    var box = document.getElementById('bubbles');
+    for (var i = 0; i < 6; i++) {
+      var el = document.createElement('div');
+      el.className = 'bub'; el.style.display = 'none';
+      box.appendChild(el);
+      bubblePool.push({ el: el, active: false, born: 0, until: 0, x: 0, z: 0, agent: null, kind: 'chat', li: 0 });
+    }
+  }
+  function showBubble(target, kind, li, dur, now) {
+    for (var i = 0; i < bubblePool.length; i++) {
+      var b = bubblePool[i];
+      if (b.active) continue;
+      b.active = true; b.kind = kind; b.li = li; b.born = now; b.until = now + dur;
+      b.agent = target.agent || null; b.x = target.x || 0; b.z = target.z || 0;
+      b.el.className = 'bub' + (kind === 'greet' ? ' greet' : '');
+      b.el.textContent = (kind === 'greet' ? GREET_LINES : CHAT_LINES)[li][lang];
+      b.el.style.display = 'block'; b.el.style.opacity = '0';
+      return b;
+    }
+    return null;
+  }
+  function refreshBubbles() {
+    for (var i = 0; i < bubblePool.length; i++) {
+      var b = bubblePool[i];
+      if (b.active) b.el.textContent = (b.kind === 'greet' ? GREET_LINES : CHAT_LINES)[b.li][lang];
+    }
+  }
+  var chatTimer = 2.5, greetTimer = 0, lastChatLi = -1;
+  var _bv = new THREE.Vector3();
+  function updateBubbles(dt, now) {
+    if (!bubbleInit || !started) return;
+    var i, a, b;
+    chatTimer -= dt;
+    if (chatTimer <= 0) {
+      chatTimer = 3.6 + Math.random() * 3.2;
+      if (groupMembers.length) {
+        var gm = groupMembers[Math.floor(Math.random() * groupMembers.length)];
+        var busy = false;
+        for (i = 0; i < bubblePool.length; i++) if (bubblePool[i].active && !bubblePool[i].agent && Math.hypot(bubblePool[i].x - gm.x, bubblePool[i].z - gm.z) < 3.4) busy = true;
+        if (!busy) {
+          var li = Math.floor(Math.random() * CHAT_LINES.length);
+          if (li === lastChatLi) li = (li + 1) % CHAT_LINES.length;
+          lastChatLi = li;
+          showBubble({ x: gm.x, z: gm.z }, 'chat', li, 3.4 + Math.random() * 0.8, now);
+        }
+      }
+    }
+    greetTimer -= dt;
+    if (greetTimer <= 0) {
+      greetTimer = 0.3;
+      if (climb.mode === 'idle') {
+        var best = null, bd = 2.5;
+        for (i = 0; i < agents.length; i++) {
+          a = agents[i];
+          if (a.kind !== 0 || a.x === undefined) continue;
+          if (a.greetCd && now < a.greetCd) continue;
+          var d = Math.hypot(a.x - playerPos.x, a.z - playerPos.z);
+          if (d < bd) { bd = d; best = a; }
+        }
+        if (best) {
+          var li2 = Math.floor(Math.random() * GREET_LINES.length);
+          if (showBubble({ agent: best }, 'greet', li2, 2.8, now)) {
+            best.greetCd = now + 22 + Math.random() * 18;
+            best.greetT = 2.4;
+          }
+        }
+      }
+    }
+    var w = window.innerWidth, h = window.innerHeight;
+    for (i = 0; i < bubblePool.length; i++) {
+      b = bubblePool[i];
+      if (!b.active) continue;
+      if (now > b.until) { b.active = false; b.el.style.display = 'none'; b.el.style.opacity = '0'; continue; }
+      _bv.set(b.agent ? b.agent.x : b.x, 2.12, b.agent ? b.agent.z : b.z);
+      if (camera.position.distanceTo(_bv) > 70) { b.el.style.display = 'none'; continue; }
+      _bv.project(camera);
+      if (_bv.z > 1 || _bv.x < -1.05 || _bv.x > 1.05 || _bv.y < -1.05 || _bv.y > 1.05) { b.el.style.display = 'none'; continue; }
+      b.el.style.display = 'block';
+      b.el.style.transform = 'translate(-50%,-100%) translate(' + ((_bv.x * 0.5 + 0.5) * w).toFixed(1) + 'px,' + ((-_bv.y * 0.5 + 0.5) * h).toFixed(1) + 'px)';
+      b.el.style.opacity = String(Math.max(0, Math.min(1, (now - b.born) / 0.45, (b.until - now) / 0.5)));
+    }
+  }
+
+  /* ================= v12: skateboard state ================= */
+  var board = { on: false, vel: 0, dirx: 0, dirz: 1, pushT: 0, lean: 0, blend: 0, grassCd: 0, wasMoving: false };
+  var boardMesh = null, npcBoards = null;
+  function boardGeometry() {
+    var deck = new THREE.BoxGeometry(0.24, 0.035, 0.86); deck.translate(0, 0.085, 0);
+    var parts = [{ geo: deck }];
+    [[-0.09, 0.28], [0.09, 0.28], [-0.09, -0.28], [0.09, -0.28]].forEach(function (wp) {
+      var wg = new THREE.CylinderGeometry(0.042, 0.042, 0.03, 8);
+      wg.rotateZ(Math.PI / 2); wg.translate(wp[0], 0.042, wp[1]);
+      parts.push({ geo: wg });
+    });
+    return mergeGeos(parts);
+  }
+
+  /* ================= v12: bicycle state (shares the board's ride framework) ================= */
+  var bike = { on: false, vel: 0, dirx: 0, dirz: 1, lean: 0, blend: 0, grassNow: false, wasMoving: false, grassCd: 0, _pyaw: undefined };
+  var bikeGroup = null, bikeWheelF = null, bikeWheelR = null, avBikeT = 0;
+
+  /* ================= v12: rideable Anteater Express =================
+     UCI has no tram — the real campus shuttle is the Anteater Express, and
+     the buses were already circling Ring Road. Now they stop at their three
+     stops with the doors open; E boards, the camera follows the bus around
+     the loop (first person sits up front by the windshield), and E again
+     steps out onto the park-side verge, resolved to open ground. */
+  var ride = { on: false, bus: null };
+  function busStopPos(j) {
+    var pp = loopPoint(busLoop, busStops[j]);
+    return { x: pp.x, z: pp.z };
+  }
+  function boardableBus() {
+    if (!buses.length || !busLoop || climb.mode !== 'idle') return null;
+    for (var j = 0; j < busStops.length; j++) {
+      var sp = busStopPos(j);
+      if (Math.hypot(playerPos.x - sp.x, playerPos.z - sp.z) > 7.5) continue;
+      for (var i = 0; i < buses.length; i++) {
+        var b = buses[i];
+        if (b.dwell > 0 && Math.hypot(b.x - sp.x, b.z - sp.z) < 7) return b;
+      }
+    }
+    return null;
+  }
+  function enterBus(b) {
+    if (board.on) setBoard(false);
+    if (bike.on) setBike(false);
+    ride.on = true; ride.bus = b;
+    camFrom.copy(camera.position); camBlend = 0;
+    showToast(UI[lang].busOn, 2800);
+  }
+  function exitBus() {
+    if (!ride.on || !ride.bus) return;
+    var b = ride.bus;
+    ride.on = false; ride.bus = null;
+    var pcx = park ? park.cx : 0, pcz = park ? -park.cy : 0;
+    var sx = pcx - b.x, sz = pcz - b.z, sl = Math.hypot(sx, sz) || 1;
+    var spot = resolveOpen(b.x + sx / sl * 3.4, b.z + sz / sl * 3.4);
+    playerPos.x = spot[0]; playerPos.z = spot[1]; playerPos.y = EYE;
+    resolveCollision(playerPos); resolveProps(playerPos, 0.32);
+    camFrom.copy(camera.position); camBlend = 0;
+    showToast(UI[lang].busOff, 2000);
   }
 
   function estHeight(b, pts) {
@@ -1371,7 +1930,7 @@
     }
     rg.dispose();
     }
-    registerCollider(pts);
+    registerCollider(pts, h);
     var bArea = polyArea(pts);
     if (!isMass && bArea > 480 && h >= 5) {
       var cnt = bArea > 2600 ? 3 : bArea > 1300 ? 2 : 1;
@@ -1655,6 +2214,8 @@
       await nextFrame();
       buildPaths();
       buildPeople();
+      buildPropColliders();
+      initBubbles();
       buildAvatar();
       buildRabbits();
       buildInterior();
@@ -1765,7 +2326,7 @@
       if (treeInLandmark(tx, D.trees[i][1]) || (inCorr && sd < 0.55)) {
         // inside a landmark footprint, or thinned from the tower sight corridor —
         // keep the slot in treeData so per-tree indices stay aligned, plant nothing
-        treeData.push({ x: tx, z: tz, inPark: false, type: -1, idxInType: -1, col: null, mesh: null });
+        treeData.push({ x: tx, z: tz, inPark: false, type: -1, idxInType: -1, col: null, mesh: null, sc: 0, sx: 0, sy: 0, sz: 0 });
         mulchMats.push(null); // keep mulchMats index-aligned with D.trees / treeData
         continue;
       }
@@ -1778,7 +2339,7 @@
       mm4.compose(mpv, mq, msv);
       mulchMats.push({ m: mm4.clone(), sc: sc });
       var inPark = Math.hypot(tx - pcx, tz - pcz) < 190;
-      treeData.push({ x: tx, z: tz, inPark: inPark, type: type, idxInType: buckets[type].length - 1, col: null, mesh: null });
+      treeData.push({ x: tx, z: tz, inPark: inPark, type: type, idxInType: buckets[type].length - 1, col: null, mesh: null, sc: sc, sx: msv.x, sy: msv.y, sz: msv.z });
     }
     var trunkM = new THREE.MeshLambertMaterial({ color: 0x6b4a33 });
     var palmTrunkM = new THREE.MeshLambertMaterial({ color: 0x8a7355 });
@@ -2881,7 +3442,7 @@
   }
 
   /* ---------- v3.1: Ring Road shuttle buses + parked cars ---------- */
-  var busLoop = null, buses = [], busStops = [];
+  var busLoop = null, buses = [], busStops = [], BUS_STOP_NAMES = [];
   function buildRingLoop() {
     var pcx = park.cx, pcz = -park.cy;
     var NB = 72, acc = [], i;
@@ -2940,9 +3501,9 @@
       var mesh = new THREE.Mesh(geo, mat);
       mesh.castShadow = true;
       scene.add(mesh);
-      buses.push({ mesh: mesh, s: busLoop.total * b / 2, speed: 8 });
+      buses.push({ mesh: mesh, s: busLoop.total * b / 2, speed: 8, dwell: 0, lastStop: -1, x: 0, z: 0, fx: 1, fz: 0 });
     }
-    busStops = [];
+    busStops = []; BUS_STOP_NAMES = [];
     ['Langson Library', 'Student Center', 'Aldrich Hall'].forEach(function (nm) {
       var mt = buildingMeta[nm]; if (!mt) return;
       var best = 0, bd = 1e18;
@@ -2952,23 +3513,42 @@
         if (d < bd) { bd = d; best = s2; }
       }
       busStops.push(best);
+      BUS_STOP_NAMES.push(nm);
     });
   }
   function updateVehicles(dt) {
     if (!buses.length || !busLoop) return;
     for (var i = 0; i < buses.length; i++) {
       var bus = buses[i];
-      var target = 8.5;
+      var target = 8.5, nearStop = -1, minDD = 1e18;
       for (var j = 0; j < busStops.length; j++) {
         var dd = Math.abs(bus.s - busStops[j]);
         dd = Math.min(dd, busLoop.total - dd);
+        if (dd < minDD) minDD = dd;
         if (dd < 17) target = 2.0;
+        if (dd < 3) nearStop = j;
+      }
+      if (minDD > 25) bus.lastStop = -1;
+      if (bus.dwell > 0) {
+        /* v12: buses now actually STOP at stops for a few seconds (doors
+           open) so the player can board — before, they only slowed to 2.0 */
+        bus.dwell -= dt;
+        target = 0;
+        bus.speed = Math.max(0, bus.speed - dt * 7);
+      } else if (nearStop >= 0 && bus.lastStop !== nearStop && bus.speed < 3.2) {
+        bus.lastStop = nearStop;
+        bus.dwell = 4.5;
+        target = 0;
+        if (ride.on && ride.bus === bus && BUS_STOP_NAMES[nearStop]) showToast(UI[lang].busStop + labelText(BUS_STOP_NAMES[nearStop]), 2600);
       }
       bus.speed += (target - bus.speed) * Math.min(1, dt * 1.4);
+      if (bus.dwell > 0 && bus.speed < 0.05) bus.speed = 0;
       bus.s = (bus.s + bus.speed * dt) % busLoop.total;
       var pp = loopPoint(busLoop, bus.s);
       bus.mesh.position.set(pp.x, 0.12, pp.z);
       bus.mesh.rotation.y = Math.atan2(-pp.dz, pp.dx);
+      var fl = Math.hypot(pp.dx, pp.dz) || 1;
+      bus.x = pp.x; bus.z = pp.z; bus.fx = pp.dx / fl; bus.fz = pp.dz / fl;
     }
   }
   function buildParkedCars() {
@@ -3014,31 +3594,86 @@
     scene.add(bodies2); scene.add(cabs);
   }
 
-  /* ---------- v3.1: Peter the Anteater statue (abstract bronze, no crest) ---------- */
+  /* ---------- v12: the anteater statue, rebuilt as a realistic animal ----------
+     Trademark-safe route: a giant anteater is a species, not a mascot — the
+     likeness lives in the animal's own proportions (long tubular snout,
+     arched back, huge bushy tail, thick knuckle-walking forelegs), cast in
+     patinated bronze. No costume, no lettering on the figure, no crest, no
+     cartoon mascot proportions. The snout tip is polished bright where
+     generations of students rub it for luck. */
   function buildPeter() {
     var bren = buildingMeta['Bren Events Center'];
     if (!bren) return;
     var px = bren.cx + bren.w / 2 + 8, pz = -bren.cy;
     var plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.3, 0.55, 18), new THREE.MeshLambertMaterial({ color: 0x9a937f }));
     plinth.position.set(px, 0.28, pz); plinth.receiveShadow = true; scene.add(plinth);
-    var B = 0x7d6547;
+    var B = 0x8a6a44,      // aged bronze
+        BD = 0x6f5433,     // shadowed bronze (legs, tail underside)
+        BP = 0x5e7f6d,     // verdigris patina
+        BL = 0x9a7c50;     // lighter worn bronze (back, head)
+    var grp = new THREE.Group();
+    grp.position.set(px, 0.55, pz);
+    grp.rotation.y = -0.6;
     var geo = mergeColored([
-      { geo: new THREE.SphereGeometry(0.85, 10, 8), color: B, sx: 1.7, sy: 0.95, sz: 0.9, y: 2.05 },
-      { geo: new THREE.SphereGeometry(0.42, 8, 7), color: B, x: 1.35, y: 2.35 },
-      { geo: new THREE.CylinderGeometry(0.05, 0.20, 1.6, 6), color: B, rz: 1.25, x: 2.2, y: 1.95 },
-      { geo: new THREE.CylinderGeometry(0.16, 0.05, 1.9, 6), color: B, rz: -1.15, x: -1.75, y: 1.7 },
-      { geo: new THREE.CylinderGeometry(0.11, 0.13, 0.85, 6), color: B, x: 0.55, y: 1.15, z: 0.35 },
-      { geo: new THREE.CylinderGeometry(0.11, 0.13, 0.85, 6), color: B, x: 0.55, y: 1.15, z: -0.35 },
-      { geo: new THREE.CylinderGeometry(0.11, 0.13, 0.85, 6), color: B, x: -0.55, y: 1.15, z: 0.35 },
-      { geo: new THREE.CylinderGeometry(0.11, 0.13, 0.85, 6), color: B, x: -0.55, y: 1.15, z: -0.35 },
-      { geo: new THREE.ConeGeometry(0.12, 0.36, 6), color: B, x: 1.22, y: 2.78, z: 0.2 },
-      { geo: new THREE.ConeGeometry(0.12, 0.36, 6), color: B, x: 1.22, y: 2.78, z: -0.2 }
+      // torso: long body, shoulders carried highest — the anteater arch
+      { geo: new THREE.SphereGeometry(1, 14, 10), color: B, sx: 1.18, sy: 0.60, sz: 0.50, y: 1.22 },
+      { geo: new THREE.SphereGeometry(0.55, 10, 8), color: BL, sx: 1.05, sy: 0.95, sz: 0.82, x: 0.48, y: 1.38 }, // shoulder hump
+      { geo: new THREE.SphereGeometry(0.50, 10, 8), color: B, sx: 1.0, sy: 0.88, sz: 0.84, x: -0.58, y: 1.28 },  // rump
+      // verdigris patches blooming on the back and flank
+      { geo: new THREE.SphereGeometry(0.34, 8, 6), color: BP, sx: 1.3, sy: 0.35, sz: 0.9, x: 0.1, y: 1.72 },
+      { geo: new THREE.SphereGeometry(0.26, 8, 6), color: BP, sx: 1.1, sy: 0.5, sz: 0.35, x: -0.35, y: 1.45, z: 0.42 },
+      { geo: new THREE.SphereGeometry(0.20, 8, 6), color: BP, sx: 1.0, sy: 0.4, sz: 0.3, x: 0.62, y: 1.30, z: -0.44 },
+      // head: small wedge carried low, ears tiny and round
+      { geo: new THREE.SphereGeometry(0.30, 10, 8), color: BL, sx: 1.25, sy: 0.82, sz: 0.72, x: 1.28, y: 1.30 },
+      { geo: new THREE.SphereGeometry(0.075, 7, 6), color: BD, x: 1.14, y: 1.52, z: 0.17 },
+      { geo: new THREE.SphereGeometry(0.075, 7, 6), color: BD, x: 1.14, y: 1.52, z: -0.17 },
+      // the snout: a long tapering tube angled down-forward (rz -2.0 aims the
+      // cylinder's +Y axis along (+0.91, -0.42) — forward and down)
+      { geo: new THREE.CylinderGeometry(0.032, 0.105, 1.15, 8), color: BL, rz: -2.0, x: 1.72, y: 1.13 },
+      // forelegs: thick, knuckle-walking, with the big digging claws tucked under
+      { geo: new THREE.CylinderGeometry(0.115, 0.145, 0.95, 8), color: BD, x: 0.58, y: 0.48, z: 0.30 },
+      { geo: new THREE.CylinderGeometry(0.115, 0.145, 0.95, 8), color: BD, x: 0.58, y: 0.48, z: -0.30 },
+      { geo: new THREE.SphereGeometry(0.15, 8, 6), color: BD, sx: 1.25, sy: 0.55, sz: 0.9, x: 0.66, y: 0.06, z: 0.30 },
+      { geo: new THREE.SphereGeometry(0.15, 8, 6), color: BD, sx: 1.25, sy: 0.55, sz: 0.9, x: 0.66, y: 0.06, z: -0.30 },
+      { geo: new THREE.ConeGeometry(0.045, 0.30, 6), color: BD, rz: -1.85, x: 0.86, y: 0.10, z: 0.30 },
+      { geo: new THREE.ConeGeometry(0.045, 0.30, 6), color: BD, rz: -1.85, x: 0.86, y: 0.10, z: -0.30 },
+      // hind legs: slimmer, planted flat
+      { geo: new THREE.CylinderGeometry(0.095, 0.12, 0.92, 8), color: BD, x: -0.62, y: 0.46, z: 0.29 },
+      { geo: new THREE.CylinderGeometry(0.095, 0.12, 0.92, 8), color: BD, x: -0.62, y: 0.46, z: -0.29 },
+      { geo: new THREE.SphereGeometry(0.13, 8, 6), color: BD, sx: 1.35, sy: 0.5, sz: 0.85, x: -0.52, y: 0.05, z: 0.29 },
+      { geo: new THREE.SphereGeometry(0.13, 8, 6), color: BD, sx: 1.35, sy: 0.5, sz: 0.85, x: -0.52, y: 0.05, z: -0.29 },
+      // the tail: a huge plume, wider than the body, sweeping back and down
+      { geo: new THREE.SphereGeometry(0.52, 10, 8), color: B, sx: 1.65, sy: 0.78, sz: 0.60, x: -1.42, y: 1.22, rz: 0.38 },
+      { geo: new THREE.SphereGeometry(0.34, 8, 6), color: BD, sx: 1.5, sy: 0.62, sz: 0.5, x: -2.05, y: 0.98, rz: 0.55 }
     ]);
-    var mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
-    mesh.position.set(px, 0.3, pz);
-    mesh.rotation.y = -0.6;
+    var mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.52, metalness: 0.68 }));
     mesh.castShadow = true;
-    scene.add(mesh);
+    grp.add(mesh);
+    // polished snout tip — rubbed bright by students before exams
+    var tipDir = { x: 0.91, y: -0.42 };
+    var tip = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.052, 0.30, 8),
+      new THREE.MeshStandardMaterial({ color: 0xe9cd8f, roughness: 0.22, metalness: 0.95 }));
+    tip.geometry.rotateZ(-2.0);
+    tip.position.set(1.72 + tipDir.x * 0.52, 1.13 + tipDir.y * 0.52, 0);
+    tip.castShadow = true;
+    grp.add(tip);
+    scene.add(grp);
+    // small bronze plaque at the plinth's base carrying the cheer as text —
+    // the word element lives on the plaque, never on the animal itself
+    var pc = document.createElement('canvas'); pc.width = 512; pc.height = 128;
+    var pg = pc.getContext('2d');
+    pg.fillStyle = '#4a3a22'; pg.fillRect(0, 0, 512, 128);
+    pg.strokeStyle = '#c9a45c'; pg.lineWidth = 6; pg.strokeRect(10, 10, 492, 108);
+    pg.fillStyle = '#e9cd8f'; pg.font = '700 56px Georgia, serif'; pg.textAlign = 'center'; pg.textBaseline = 'middle';
+    pg.fillText('Zot! Zot! Zot!', 256, 66);
+    var plaque = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.42, 0.07),
+      new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(pc), roughness: 0.45, metalness: 0.6 }));
+    var fwdX = Math.cos(-0.6), fwdZ = -Math.sin(-0.6);
+    plaque.position.set(px + fwdX * 2.35, 0.34, pz + fwdZ * 2.35);
+    plaque.rotation.y = Math.atan2(fwdX, fwdZ);
+    plaque.rotation.x = -0.28;
+    plaque.castShadow = true;
+    scene.add(plaque);
   }
 
   /* ================= pedestrian graph + people ================= */
@@ -3058,6 +3693,14 @@
     function addPath(pts, ring) {
       var prev = -1;
       for (var i = 0; i < pts.length; i++) {
+        // mark hard-surface cells along each segment (skateboard ground truth)
+        if (i > 0) {
+          var sax = pts[i - 1][0], saz = -pts[i - 1][1], sbx = pts[i][0], sbz = -pts[i][1];
+          var sl = Math.hypot(sbx - sax, sbz - saz), sn = Math.max(1, Math.ceil(sl / 2.5));
+          for (var s2 = 0; s2 <= sn; s2++) {
+            pathCells[Math.floor((sax + (sbx - sax) * s2 / sn) / 6) + ',' + Math.floor((saz + (sbz - saz) * s2 / sn) / 6)] = 1;
+          }
+        }
         var id = nodeIdx(pts[i][0], -pts[i][1]);
         graphNodes[id].ring = graphNodes[id].ring || ring;
         if (prev >= 0 && prev !== id) {
@@ -3074,7 +3717,7 @@
     }
   }
 
-  var PEOPLE_N = isTouch ? 90 : 130, CYCL_N = 10;
+  var PEOPLE_N = isTouch ? 90 : 130, CYCL_N = 10, SKATE_N = isTouch ? 3 : 5;
   var bikes = null;
   var agents = []; // {from,to,t,speed,kind,phase,sit}
   var CLOTH = [0xe63946, 0xff7b00, 0xffd166, 0x06d6a0, 0x118ab2, 0xef476f, 0xf4f1de, 0xe63946, 0xffd166, 0x06d6a0, 0xa85650, 0x4a6a94, 0xc79a44, 0x5d8a68, 0x77688f, 0xe3ddd0, 0x3d4753, 0xbd7a4c, 0x5d9296, 0x9c5f74, 0x2f5597, 0xdfa92e];
@@ -3168,9 +3811,9 @@
     var bob = (0.5 - 0.5 * Math.cos(p.phase * 2)) * 0.038 * amt + Math.abs(Math.sin(p.phase)) * 0.05 * p.run;
     r.root.position.y = (p.baseY || 0) + bob - p.sit * 0.46 - p.lawn * 0.52;
     r.torso.rotation.set(
-      0.05 * amt + 0.13 * p.run + 0.38 * p.cycle + Math.sin(p.t * 2.5 + p.seed) * 0.013 * (1 - amt),
-      s * 0.06 * amt + (1 - amt) * Math.sin(p.t * 0.42 + p.seed) * 0.10 * (1 - p.sit),
-      Math.sin(p.phase) * 0.02 * amt);
+      0.05 * amt + 0.13 * p.run + 0.38 * p.cycle + 0.17 * (p.skate || 0) + Math.sin(p.t * 2.5 + p.seed) * 0.013 * (1 - amt),
+      s * 0.06 * amt + (1 - amt) * Math.sin(p.t * 0.35 + p.seed) * 0.10 * (1 - p.sit) * (1 - (p.skate || 0)),
+      Math.sin(p.phase) * 0.02 * amt + (p.lean || 0));
     r.torso.position.y = 1.02 + Math.sin(p.t * 2.5 + p.seed) * 0.006 * (1 - amt); // breathing
     r.head.rotation.set(
       -0.03 - 0.07 * p.run + Math.sin(p.phase * 2) * 0.02 * amt,
@@ -3179,10 +3822,25 @@
     var sw = 0.46 * amt + 0.62 * p.run;
     r.armL.rotation.x = s * sw - 0.06 - p.cycle * 0.78 - p.sit * 0.25;
     r.armR.rotation.x = -s * sw - 0.06 - p.cycle * 0.78 - p.sit * 0.25;
+    var skq = p.skate || 0;
+    r.armL.rotation.z = 0.38 * skq; // arms out for balance on the board
+    r.armR.rotation.z = -0.38 * skq;
+    if (skq > 0) { r.armL.rotation.x = -0.12; r.armR.rotation.x = -0.12; }
     var elb = 0.35 + 0.55 * p.run + 0.15 * p.cycle + 0.30 * p.sit;
     r.foreL.rotation.x = -(elb + Math.sin(p.phase) * 0.09 * amt);
     r.foreR.rotation.x = -(elb - Math.sin(p.phase) * 0.09 * amt);
-    if (p.cycle > 0) {
+    if (p.skate > 0) {
+      // front foot planted on the deck; the back foot pushes in strokes
+      r.legL.rotation.x = -0.14; r.shinL.rotation.x = 0.22;
+      var pu = p.push || 0;
+      if (pu > 0) {
+        var pk = Math.sin(pu * Math.PI);
+        r.legR.rotation.x = -0.15 - 0.55 * pk;
+        r.shinR.rotation.x = 0.25 + 0.50 * pk;
+      } else {
+        r.legR.rotation.x = -0.05; r.shinR.rotation.x = 0.16;
+      }
+    } else if (p.cycle > 0) {
       var pd = p.t * 9 + p.seed;
       r.legL.rotation.x = -0.85 + Math.sin(pd) * 0.30;
       r.legR.rotation.x = -0.85 - Math.sin(pd) * 0.30;
@@ -3310,6 +3968,10 @@
     for (i = 0; i < CYCL_N; i++) {
       var c2 = spawn(true); c2.kind = 1; c2.speed = 4.6 + rnd() * 1.2; c2.idx = agents.length; agents.push(c2);
     }
+    // skaters on Ring Road / main paths — same board + speed logic as the player's
+    for (i = 0; i < SKATE_N; i++) {
+      var c3 = spawn(true); c3.kind = 2; c3.speed = 4.3 + rnd() * 1.1; c3.idx = agents.length; agents.push(c3);
+    }
     // chat groups (standing, idle) — same articulated model, idle pose
     var anchors = [];
     anchors.push([75, -137]);
@@ -3333,7 +3995,9 @@
     }
     var sitN = benchSpots.length ? Math.min(14, benchSpots.length) : 0;
     var lawnOff = park ? [[26, -14], [-38, 20], [12, 46], [-16, -52], [58, 8]] : [];
-    var total = agents.length + groupRecs.length + sitN + lawnOff.length;
+    var climbList = ensureClimbTrees();
+    var treeSitN = (climbList.length && climbList[0].landings) ? 1 : 0;
+    var total = agents.length + groupRecs.length + sitN + lawnOff.length + treeSitN;
     buildPersonMeshes(total, geos);
     var idx = 0, col = new THREE.Color();
     for (i = 0; i < agents.length; i++) { agents[i].idx = idx; colorPerson(idx, rnd, CLOTH[i % CLOTH.length]); agents[i].scale = 0.97 + rnd() * 0.09; idx++; }
@@ -3360,6 +4024,13 @@
         pose: { phase: rnd() * 6.28, amt: 0, run: 0, sit: 0, lawn: 1, cycle: 0, t: 0, seed: rnd() * 6.28 } };
       statics.push(lrec); colorPerson(idx, rnd); idx++;
     }
+    // one student reading in the lowest branch of a climbable tree
+    if (treeSitN) {
+      var tl0 = climbList[0].landings[0];
+      var trec = { idx: idx, x: tl0.x, y: tl0.y, z: tl0.z, heading: rnd() * 6.28, scale: 0.97 + rnd() * 0.08,
+        pose: { phase: rnd() * 6.28, amt: 0, run: 0, sit: 1, lawn: 0, cycle: 0, t: 0, seed: rnd() * 6.28 } };
+      statics.push(trec); colorPerson(idx, rnd); idx++;
+    }
     for (i = 0; i < personParts.length; i++) if (personParts[i].mesh.instanceColor) personParts[i].mesh.instanceColor.needsUpdate = true;
     for (i = 0; i < statics.length; i++) {
       var sr = statics[i];
@@ -3376,13 +4047,27 @@
     for (i = 0; i < CYCL_N; i++) bikes.setColorAt(i, col.setHex([0xc94f4f, 0x3e6fb0, 0x35424e, 0xe0a83c][i % 4]));
     if (bikes.instanceColor) bikes.instanceColor.needsUpdate = true;
     scene.add(bikes);
+    // NPC skateboards (one instanced mesh, same geometry as the player's board)
+    npcBoards = new THREE.InstancedMesh(boardGeometry(), new THREE.MeshLambertMaterial({ color: 0xffffff }), SKATE_N);
+    for (i = 0; i < SKATE_N; i++) npcBoards.setColorAt(i, col.setHex([0xc94f4f, 0x25549e, 0x2e7d5b, 0xe0a83c, 0x35424e][i % 5]));
+    if (npcBoards.instanceColor) npcBoards.instanceColor.needsUpdate = true;
+    npcBoards.frustumCulled = false;
+    scene.add(npcBoards);
   }
   var _bm = new THREE.Matrix4(), _bq = new THREE.Quaternion(), _be = new THREE.Euler(), _bs = new THREE.Vector3(1, 1, 1), _bp = new THREE.Vector3();
+  var _npcPos = { x: 0, z: 0 };
   function updatePeople(dt, tNow) {
     if (!personParts) return;
     var rnd = Math.random;
     for (var i = 0; i < agents.length; i++) {
       var a = agents[i];
+      if (a.greetT > 0) { // paused mid-path, turned to face the player and chat
+        a.greetT -= dt;
+        var gx = a.x || 0, gz = a.z || 0;
+        writePerson(a.idx, gx, 0, gz, Math.atan2(playerPos.x - gx, playerPos.z - gz), a.scale || 1,
+          { phase: a.phase, amt: 0, run: 0, sit: 0, lawn: 0, cycle: 0, t: tNow, seed: a.phase * 0.37 });
+        continue;
+      }
       var A = graphNodes[a.from], B = graphNodes[a.to];
       var segLen = Math.hypot(B.x - A.x, B.z - A.z) || 1;
       a.t += (a.speed * dt) / segLen;
@@ -3415,12 +4100,49 @@
       var x = A.x + (B.x - A.x) * a.t, z = A.z + (B.z - A.z) * a.t;
       var heading = Math.atan2(B.x - A.x, B.z - A.z);
       a.phase += dt * a.speed * 3.1;
+      if (a.kind === 0) {
+        // v12: walkers resolve against buildings + props — OSM path polylines
+        // cut corners, and without this they drifted through walls and trunks
+        _npcPos.x = x; _npcPos.z = z;
+        resolveCollision(_npcPos); resolveProps(_npcPos, 0.30);
+        x = _npcPos.x; z = _npcPos.z;
+      }
+      // v13: pedestrians sidestep the player instead of walking through
+      // them （穿人， NPC side of the pair; the player side is resolvePeople).
+      // Only while the player is actually standing on the ground plane —
+      // not up a tree, riding the bus, or inside a sample room. Riders get
+      // a wider berth; the sidestep itself is re-resolved so it can never
+      // push a pedestrian into a wall or a trunk either.
+      if (climb.mode === 'idle' && !ride.on && !interior.active && !cafe.active && !lecture.active) {
+        var pdx = x - playerPos.x, pdz = z - playerPos.z;
+        var prad = a.kind === 0 ? BODY_D : 1.0;
+        var pd2 = pdx * pdx + pdz * pdz;
+        if (pd2 < prad * prad) {
+          if (pd2 < 1e-6) { pdx = 1; pdz = 0; pd2 = 1; }
+          var pd = Math.sqrt(pd2);
+          _npcPos.x = playerPos.x + pdx / pd * prad;
+          _npcPos.z = playerPos.z + pdz / pd * prad;
+          resolveCollision(_npcPos); resolveProps(_npcPos, 0.30);
+          x = _npcPos.x; z = _npcPos.z;
+        }
+      }
+      a.x = x; a.z = z;
       if (a.kind === 1) {
         writePerson(a.idx, x, 0.16, z, heading, (a.scale || 1) * 1.02, { phase: a.phase, amt: 0, run: 0, sit: 0, lawn: 0, cycle: 1, t: tNow, seed: a.phase });
         _be.set(0, heading, 0); _bq.setFromEuler(_be);
         _bp.set(x, 0.12, z);
         _bm.compose(_bp, _bq, _bs);
         bikes.setMatrixAt(a.idx - PEOPLE_N, _bm);
+      } else if (a.kind === 2) {
+        a.skT = (a.skT || 0) + dt;
+        var skCyc = a.skT % 2.4;
+        var pushP = skCyc < 0.85 ? skCyc / 0.85 : 0;
+        var skLean = Math.sin(a.skT * 0.9) * 0.05;
+        writePerson(a.idx, x, 0.07, z, heading, a.scale || 1, { phase: a.phase, amt: 0, run: 0, sit: 0, lawn: 0, cycle: 0, skate: 1, push: pushP, lean: skLean, t: tNow, seed: a.phase * 0.37 });
+        _be.set(0, heading, skLean); _bq.setFromEuler(_be);
+        _bp.set(x, 0.02, z);
+        _bm.compose(_bp, _bq, _bs);
+        if (npcBoards) npcBoards.setMatrixAt(a.idx - PEOPLE_N - CYCL_N, _bm);
       } else {
         writePerson(a.idx, x, 0, z, heading, a.scale || 1, { phase: a.phase, amt: 1, run: 0, sit: 0, lawn: 0, cycle: 0, t: tNow, seed: a.phase * 0.37 });
       }
@@ -3432,6 +4154,7 @@
     }
     flushPeople();
     if (bikes) bikes.instanceMatrix.needsUpdate = true;
+    if (npcBoards) npcBoards.instanceMatrix.needsUpdate = true;
   }
 
   /* ================= rabbits ================= */
@@ -4008,6 +4731,10 @@
     if (cafe.active) { cafe.active = false; playerPos.set(cafe.backPos.x, EYE, cafe.backPos.z); camera.position.copy(playerPos); if (window.__audio) window.__audio.setZone('out'); }
     if (lecture.active) { lecture.active = false; playerPos.set(lecture.backPos.x, EYE, lecture.backPos.z); camera.position.copy(playerPos); if (window.__audio) window.__audio.setZone('out'); }
     jumpY = 0; jumpV = 0;
+    climbCancel();
+    ride.on = false; ride.bus = null;
+    if (board.on) setBoard(false);
+    if (bike.on) setBike(false);
     var land = resolveOpen(wx, wz);
     mmFlash = { x: land[0], y: -land[1], start: performance.now() };
     endTour(); closeCard();
@@ -4240,6 +4967,22 @@
     cafeDoor: function () { return cafe.doorPos ? { x: cafe.doorPos.x, z: cafe.doorPos.z, active: cafe.active } : null; },
     langsonDoor: function () { return interior.doorPos ? { x: interior.doorPos.x, z: interior.doorPos.z, active: interior.active } : null; },
     drawCalls: function () { return renderer.info.render.calls; },
+    insideBuilding: function () { return insideAnyBuilding(playerPos.x, playerPos.z); },
+    nearestBody: function () {
+      var best = 1e9, i, d;
+      for (i = 0; i < agents.length; i++) {
+        if (agents[i].kind !== 0 || agents[i].x === undefined) continue;
+        d = Math.hypot(agents[i].x - playerPos.x, agents[i].z - playerPos.z); if (d < best) best = d;
+      }
+      for (i = 0; i < groupMembers.length; i++) {
+        d = Math.hypot(groupMembers[i].x - playerPos.x, groupMembers[i].z - playerPos.z); if (d < best) best = d;
+      }
+      for (i = 0; i < statics.length; i++) {
+        if (statics[i].y > 0.6) continue;
+        d = Math.hypot(statics[i].x - playerPos.x, statics[i].z - playerPos.z); if (d < best) best = d;
+      }
+      return best;
+    },
     peopleNear: function (x, z, r) {
       var n = 0, i, gn;
       for (i = 0; i < agents.length; i++) {
@@ -4450,7 +5193,11 @@
     }
     if (e.code === 'KeyK' && !e.repeat) toggleLang();
     if (e.code === 'KeyV' && !e.repeat && started) toggleViewMode();
-    if (e.code === 'Space' && !e.repeat && jumpY <= 0.001 && started && !interior.active && !cafe.active && !lecture.active) jumpV = 3.4;
+    if (e.code === 'KeyB' && !e.repeat && started) setBoard(!board.on);
+    if (e.code === 'KeyC' && !e.repeat && started) setBike(!bike.on);
+    if (e.code === 'KeyE' && !e.repeat && started && !interior.active && !cafe.active && !lecture.active) promptAction();
+    if (e.code === 'Space' && !e.repeat && started && climb.mode === 'perched') climbDescend(true);
+    else if (e.code === 'Space' && !e.repeat && jumpY <= 0.001 && started && !interior.active && !cafe.active && !lecture.active && climb.mode === 'idle') jumpV = 3.4;
     if (e.code === 'Digit1') document.getElementById('viewPark').click();
     if (e.code === 'Digit2') document.getElementById('viewRing').click();
     if (e.code === 'Digit3') document.getElementById('viewLangson').click();
@@ -4519,6 +5266,68 @@
   joyEl.addEventListener('touchcancel', joyEnd);
 
   var playerMoving = false;
+  /* v12 third-person camera: march the whole head->camera segment in ~0.3 m
+     steps and stop at the last free sample. (v11 tested only the desired end
+     point at 4 fixed fractions — a wall corner, a thin block or a canopy
+     crossing the middle of the segment still swallowed the camera, which is
+     exactly the clipping the user reported when backing up against walls.) */
+  var _camDes = new THREE.Vector3();
+  function placeTPCamera(dt, room0) {
+    var cp = Math.cos(pitch);
+    var fx = -Math.sin(yaw) * cp, fy = Math.sin(pitch), fz = -Math.cos(yaw) * cp;
+    var tx = playerPos.x, ty = playerPos.y + 0.35, tz = playerPos.z;
+    var dist = 8.4;
+    var desired = _camDes.set(tx - fx * dist, ty - fy * dist + dist * 0.1, tz - fz * dist);
+    if (room0) {
+      desired.x = Math.max(-room0.bounds.x - 0.2, Math.min(room0.bounds.x + 0.2, desired.x));
+      desired.z = Math.max(-room0.bounds.z - 0.2, Math.min(room0.bounds.z + 0.2, desired.z));
+      var camBaseY = room0.floorY ? playerPos.y : room0.spawn.y;
+      desired.y = Math.max(camBaseY - 1.2, Math.min(camBaseY + 2.6, desired.y));
+    } else {
+      if (desired.y < 0.6) desired.y = 0.6;
+      var segLen = Math.hypot(desired.x - tx, desired.y - ty, desired.z - tz) || 1;
+      var steps = Math.max(2, Math.ceil(segLen / 0.3));
+      var freeT = 1;
+      for (var si = 1; si <= steps; si++) {
+        var tt = si / steps;
+        var sx = tx + (desired.x - tx) * tt, sy = ty + (desired.y - ty) * tt, sz = tz + (desired.z - tz) * tt;
+        if (sy < 0.45) sy = 0.45;
+        if (camBlockedAt(sx, sy, sz)) { freeT = Math.max(0, (si - 1) / steps - 0.3 / segLen); break; }
+      }
+      if (freeT < 1) {
+        desired.x = tx + (desired.x - tx) * freeT;
+        desired.y = Math.max(0.5, ty + (desired.y - ty) * freeT);
+        desired.z = tz + (desired.z - tz) * freeT;
+      }
+    }
+    if (camBlend < 1) {
+      camBlend = Math.min(1, camBlend + dt / 0.6);
+      var bs = camBlend * camBlend * (3 - 2 * camBlend);
+      camera.position.lerpVectors(camFrom, desired, bs);
+    } else {
+      camera.position.copy(desired);
+    }
+  }
+  function setBoard(on) {
+    if (on === board.on) return;
+    if (on && (interior.active || cafe.active || lecture.active || climb.mode !== 'idle' || ride.on || fly)) return;
+    if (on && bike.on) setBike(false);
+    board.on = on;
+    board.vel = 0; board.pushT = 0; board.lean = 0;
+    var btn = document.getElementById('skateBtn');
+    btn.textContent = UI[lang][on ? 'boardBtnOn' : 'boardBtn'];
+    btn.classList.toggle('active', on);
+  }
+  function setBike(on) {
+    if (on === bike.on) return;
+    if (on && (interior.active || cafe.active || lecture.active || climb.mode !== 'idle' || ride.on || fly)) return;
+    if (on && board.on) setBoard(false);
+    bike.on = on;
+    bike.vel = 0; bike.lean = 0;
+    var btn = document.getElementById('bikeBtn');
+    btn.textContent = UI[lang][on ? 'bikeBtnOn' : 'bikeBtn'];
+    btn.classList.toggle('active', on);
+  }
   function updatePlayer(dt) {
     if (fly) {
       fly.t += dt;
@@ -4532,6 +5341,22 @@
       playerMoving = false;
     } else {
       var room0 = interior.active ? interior : (cafe.active ? cafe : (lecture.active ? lecture : null));
+      if (ride.on && ride.bus && !room0) {
+        // riding the Anteater Express: glued to the bus, free camera —
+        // third person follows from outside, first person sits up front
+        var rb = ride.bus;
+        playerPos.x = rb.x; playerPos.z = rb.z; playerPos.y = EYE;
+        jumpV = 0; jumpY = 0;
+        playerMoving = false;
+        if (viewMode === 'fp') camera.position.set(rb.x + rb.fx * 3.2, 2.35, rb.z + rb.fz * 3.2);
+        else placeTPCamera(dt, null);
+      } else if (climb.mode !== 'idle' && !room0) {
+        // up a tree: ground collision and walking are suspended until you come down
+        updateClimb(dt);
+        playerMoving = false;
+        if (viewMode === 'fp') camera.position.copy(playerPos);
+        else placeTPCamera(dt, null);
+      } else {
       var f = 0, r = 0;
       if (keys.KeyW || keys.ArrowUp) f += 1;
       if (keys.KeyS || keys.ArrowDown) f -= 1;
@@ -4540,20 +5365,87 @@
       if (isTouch) { f += -joyVec.y; r += joyVec.x; }
       if (bigMapOpen) { f = 0; r = 0; } // frozen while picking a spot on the big map
       var len = Math.hypot(f, r);
-      playerMoving = len > 0.05;
+      var sin = Math.sin(yaw), cos = Math.cos(yaw);
+      var wishX = 0, wishZ = 0;
       if (len > 0.01) {
-        if (len > 1) { f /= len; r /= len; }
-        var sp = (keys.ShiftLeft || keys.ShiftRight) ? 30 : 13.5;
-        var sin = Math.sin(yaw), cos = Math.cos(yaw);
-        playerPos.x += (-sin * f + cos * r) * sp * dt;
-        playerPos.z += (-cos * f - sin * r) * sp * dt;
-        if (room0) {
-          playerPos.x = Math.max(-room0.bounds.x, Math.min(room0.bounds.x, playerPos.x));
-          playerPos.z = Math.max(-room0.bounds.z, Math.min(room0.bounds.z, playerPos.z));
+        var nf = f, nr = r;
+        if (len > 1) { nf = f / len; nr = r / len; }
+        wishX = -sin * nf + cos * nr;
+        wishZ = -cos * nf - sin * nr;
+      }
+      if (board.on && !room0) {
+        /* skateboard: ~2.2x walking speed on pavement with a push-off stroke
+           and coasting; grass drags it below walking pace and rattles it */
+        board.grassNow = isGrassSurface(playerPos.x, playerPos.z);
+        var target = board.grassNow ? 7.0 : 29.7;
+        if (len > 0.05) {
+          if (board.vel < 1 && !board.wasMoving) board.pushT = 0.55;
+          board.dirx = wishX; board.dirz = wishZ;
+          board.vel = Math.min(target, board.vel + dt * (board.grassNow ? 5 : 15));
         } else {
-          var d = Math.hypot(playerPos.x, playerPos.z);
-          if (d > 1400) { playerPos.x *= 1400 / d; playerPos.z *= 1400 / d; }
-          resolveCollision(playerPos);
+          board.vel = Math.max(0, board.vel - dt * 9);
+          if (board.vel < 0.4) board.vel = 0;
+        }
+        board.wasMoving = len > 0.05;
+        if (board.vel > 0.05) {
+          moveBody(board.dirx * board.vel * dt, board.dirz * board.vel * dt);
+          var bd2 = Math.hypot(playerPos.x, playerPos.z);
+          if (bd2 > 1400) { playerPos.x *= 1400 / bd2; playerPos.z *= 1400 / bd2; resolveCollision(playerPos); }
+        }
+        playerMoving = board.vel > 0.4;
+        var dyaw = yaw - (board._pyaw !== undefined ? board._pyaw : yaw);
+        while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+        while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+        board._pyaw = yaw;
+        var leanT = board.vel > 1 ? Math.max(-0.32, Math.min(0.32, -dyaw / Math.max(dt, 0.001) * 0.10)) : 0;
+        board.lean += (leanT - board.lean) * Math.min(1, dt * 7);
+        if (board.grassNow && board.vel > 1.5 && performance.now() / 1000 > board.grassCd) {
+          board.grassCd = performance.now() / 1000 + 6;
+          showToast(UI[lang].grassMsg, 2000);
+        }
+      } else if (bike.on && !room0) {
+        /* bicycle: ~2.8x walking speed on pavement, longer coast than the
+           board; grass bogs it down and rattles it (same ride framework) */
+        bike.grassNow = isGrassSurface(playerPos.x, playerPos.z);
+        var btarget = bike.grassNow ? 8.0 : 37.8;
+        if (len > 0.05) {
+          bike.dirx = wishX; bike.dirz = wishZ;
+          bike.vel = Math.min(btarget, bike.vel + dt * (bike.grassNow ? 4 : 13));
+        } else {
+          bike.vel = Math.max(0, bike.vel - dt * 6.5);
+          if (bike.vel < 0.4) bike.vel = 0;
+        }
+        bike.wasMoving = len > 0.05;
+        if (bike.vel > 0.05) {
+          moveBody(bike.dirx * bike.vel * dt, bike.dirz * bike.vel * dt);
+          var bd3 = Math.hypot(playerPos.x, playerPos.z);
+          if (bd3 > 1400) { playerPos.x *= 1400 / bd3; playerPos.z *= 1400 / bd3; resolveCollision(playerPos); }
+        }
+        playerMoving = bike.vel > 0.4;
+        var bdyaw = yaw - (bike._pyaw !== undefined ? bike._pyaw : yaw);
+        while (bdyaw > Math.PI) bdyaw -= Math.PI * 2;
+        while (bdyaw < -Math.PI) bdyaw += Math.PI * 2;
+        bike._pyaw = yaw;
+        var bleanT = bike.vel > 1 ? Math.max(-0.30, Math.min(0.30, -bdyaw / Math.max(dt, 0.001) * 0.09)) : 0;
+        bike.lean += (bleanT - bike.lean) * Math.min(1, dt * 7);
+        if (bike.grassNow && bike.vel > 1.5 && performance.now() / 1000 > bike.grassCd) {
+          bike.grassCd = performance.now() / 1000 + 6;
+          showToast(UI[lang].bikeGrassMsg, 2000);
+        }
+      } else {
+        playerMoving = len > 0.05;
+        if (len > 0.01) {
+          var sp = (keys.ShiftLeft || keys.ShiftRight) ? 30 : 13.5;
+          if (room0) {
+            playerPos.x += wishX * sp * dt;
+            playerPos.z += wishZ * sp * dt;
+            playerPos.x = Math.max(-room0.bounds.x, Math.min(room0.bounds.x, playerPos.x));
+            playerPos.z = Math.max(-room0.bounds.z, Math.min(room0.bounds.z, playerPos.z));
+          } else {
+            moveBody(wishX * sp * dt, wishZ * sp * dt);
+            var d = Math.hypot(playerPos.x, playerPos.z);
+            if (d > 1400) { playerPos.x *= 1400 / d; playerPos.z *= 1400 / d; resolveCollision(playerPos); }
+          }
         }
       }
       if (jumpV !== 0 || jumpY > 0) {
@@ -4562,46 +5454,17 @@
       }
       playerPos.y = (room0 ? (room0.floorY ? room0.floorY(playerPos.z) : room0.spawn.y) : EYE) + jumpY;
       if (!room0 && started) {
-        if (interior.doorPos && Math.hypot(playerPos.x - interior.doorPos.x, playerPos.z - interior.doorPos.z) < 2.4) enterInterior();
-        else if (cafe.doorPos && Math.hypot(playerPos.x - cafe.doorPos.x, playerPos.z - cafe.doorPos.z) < 2.4) enterCafe();
-        else if (lecture.doorPos && Math.hypot(playerPos.x - lecture.doorPos.x, playerPos.z - lecture.doorPos.z) < 2.4) enterLecture();
+        if (interior.doorPos && Math.hypot(playerPos.x - interior.doorPos.x, playerPos.z - interior.doorPos.z) < 2.4) { if (board.on) setBoard(false); if (bike.on) setBike(false); enterInterior(); }
+        else if (cafe.doorPos && Math.hypot(playerPos.x - cafe.doorPos.x, playerPos.z - cafe.doorPos.z) < 2.4) { if (board.on) setBoard(false); if (bike.on) setBike(false); enterCafe(); }
+        else if (lecture.doorPos && Math.hypot(playerPos.x - lecture.doorPos.x, playerPos.z - lecture.doorPos.z) < 2.4) { if (board.on) setBoard(false); if (bike.on) setBike(false); enterLecture(); }
       } else if (room0 && room0.exitPos) {
         if (Math.hypot(playerPos.x - room0.exitPos.x, playerPos.z - room0.exitPos.z) < 1.6) { if (room0 === cafe) exitCafe(); else if (room0 === lecture) exitLecture(); else exitInterior(); }
       }
       if (viewMode === 'fp') {
         camera.position.copy(playerPos);
       } else {
-        var cp = Math.cos(pitch);
-        var fx = -Math.sin(yaw) * cp, fy = Math.sin(pitch), fz = -Math.cos(yaw) * cp;
-        var tx = playerPos.x, ty = playerPos.y + 0.35, tz = playerPos.z;
-        var dist = 8.4;
-        var desired = _tpv.set(tx - fx * dist, ty - fy * dist + dist * 0.1, tz - fz * dist);
-        if (room0) {
-          desired.x = Math.max(-room0.bounds.x - 0.2, Math.min(room0.bounds.x + 0.2, desired.x));
-          desired.z = Math.max(-room0.bounds.z - 0.2, Math.min(room0.bounds.z + 0.2, desired.z));
-          var camBaseY = room0.floorY ? playerPos.y : room0.spawn.y; // raked rooms: follow the tier the player stands on
-          desired.y = Math.max(camBaseY - 1.2, Math.min(camBaseY + 2.6, desired.y));
-        } else {
-          if (desired.y < 0.6) desired.y = 0.6;
-          if (insideAnyBuilding(desired.x, desired.z)) {
-            var steps = [0.7, 0.45, 0.25, 0.1];
-            var ok = false;
-            for (var si = 0; si < steps.length; si++) {
-              var dd = dist * steps[si];
-              var cxp = tx - fx * dd, cyp = ty - fy * dd + dd * 0.1, czp = tz - fz * dd;
-              if (cyp < 0.6) cyp = 0.6;
-              if (!insideAnyBuilding(cxp, czp)) { desired.set(cxp, cyp, czp); ok = true; break; }
-            }
-            if (!ok) desired.set(tx, ty, tz);
-          }
-        }
-        if (camBlend < 1) {
-          camBlend = Math.min(1, camBlend + dt / 0.6);
-          var bs = camBlend * camBlend * (3 - 2 * camBlend);
-          camera.position.lerpVectors(camFrom, desired, bs);
-        } else {
-          camera.position.copy(desired);
-        }
+        placeTPCamera(dt, room0);
+      }
       }
     }
     camera.rotation.y = yaw; camera.rotation.x = pitch;
@@ -4664,22 +5527,97 @@
     capTop.position.set(0, 0.245, -0.01); avRig.head.add(capTop);
     var capBrim = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.025, 0.15), capMat);
     capBrim.position.set(0, 0.222, 0.155); avRig.head.add(capBrim);
+    // the player's skateboard: deck + four wheels, follows the avatar's feet
+    boardMesh = new THREE.Mesh(boardGeometry(), new THREE.MeshLambertMaterial({ color: 0xb03a2e }));
+    boardMesh.castShadow = true;
+    boardMesh.visible = false;
+    boardMesh.rotation.order = 'YXZ';
+    scene.add(boardMesh);
+    // the player's bicycle: low-poly frame + two spinning wheels (same model
+    // family as the NPC cyclists' instanced bikes)
+    bikeGroup = new THREE.Group();
+    var FR = 0x2e7d5b, DK = 0x23262b;
+    var frameMesh = new THREE.Mesh(mergeColored([
+      { geo: new THREE.BoxGeometry(0.045, 0.045, 0.58), color: FR, y: 0.70, z: -0.02 },                    // top tube
+      { geo: new THREE.BoxGeometry(0.045, 0.045, 0.62), color: FR, rx: 0.62, y: 0.55, z: 0.15 },          // down tube
+      { geo: new THREE.BoxGeometry(0.045, 0.045, 0.52), color: FR, rx: -0.32, y: 0.55, z: -0.20 },        // seat tube
+      { geo: new THREE.BoxGeometry(0.04, 0.04, 0.58), color: FR, rx: 0.30, y: 0.52, z: 0.33 },            // fork
+      { geo: new THREE.BoxGeometry(0.05, 0.05, 0.50), color: FR, rx: -0.95, y: 0.42, z: -0.33 },          // chain stays
+      { geo: new THREE.BoxGeometry(0.17, 0.05, 0.25), color: DK, y: 0.86, z: -0.24 },                      // saddle
+      { geo: new THREE.BoxGeometry(0.04, 0.20, 0.04), color: DK, y: 0.86, z: 0.40 },                      // stem
+      { geo: new THREE.BoxGeometry(0.46, 0.04, 0.04), color: DK, y: 0.97, z: 0.41 },                      // handlebar
+      { geo: new THREE.CylinderGeometry(0.07, 0.07, 0.05, 8), color: DK, rz: Math.PI / 2, y: 0.38, z: -0.04 } // crank
+    ]), new THREE.MeshLambertMaterial({ vertexColors: true }));
+    frameMesh.castShadow = true;
+    bikeGroup.add(frameMesh);
+    function bikeWheel() {
+      var wg = mergeGeos([
+        { geo: (function () { var t = new THREE.TorusGeometry(0.34, 0.028, 6, 14); t.rotateY(Math.PI / 2); return t; })() },
+        { geo: new THREE.BoxGeometry(0.02, 0.62, 0.03) },
+        { geo: new THREE.BoxGeometry(0.02, 0.03, 0.62) }
+      ]);
+      var wm = new THREE.Mesh(wg, new THREE.MeshLambertMaterial({ color: 0x2a2d31 }));
+      wm.castShadow = true;
+      return wm;
+    }
+    bikeWheelF = bikeWheel(); bikeWheelF.position.set(0, 0.34, 0.44); bikeGroup.add(bikeWheelF);
+    bikeWheelR = bikeWheel(); bikeWheelR.position.set(0, 0.34, -0.44); bikeGroup.add(bikeWheelR);
+    bikeGroup.visible = false;
+    bikeGroup.rotation.order = 'YXZ';
+    scene.add(bikeGroup);
     avatar.visible = false;
     scene.add(avatar);
   }
   var avRun = 0;
   function updateAvatar(dt) {
     if (!avatar) return;
-    avatar.visible = started && viewMode === 'tp' && !fly;
-    var moving = playerMoving && !fly;
-    var running = moving && (keys.ShiftLeft || keys.ShiftRight);
-    var target = moving ? 1 : 0;
+    avatar.visible = started && viewMode === 'tp' && !fly && !ride.on;
+    var perched = climb.mode === 'perched';
+    var climbingNow = climb.mode === 'anim';
+    board.blend += ((board.on ? 1 : 0) - board.blend) * Math.min(1, dt * 7);
+    bike.blend += ((bike.on ? 1 : 0) - bike.blend) * Math.min(1, dt * 7);
+    if (bike.blend > 0.03) avBikeT += dt * (1.1 + bike.vel * 0.30); // pedal phase follows speed
+    if (board.pushT > 0) board.pushT = Math.max(0, board.pushT - dt);
+    var moving = playerMoving && !fly && !perched && !climbingNow;
+    var running = moving && (keys.ShiftLeft || keys.ShiftRight) && board.blend < 0.5 && bike.blend < 0.5;
+    var target = climbingNow ? 0.45 : (moving && board.blend < 0.5 && bike.blend < 0.5 ? 1 : 0);
     avAmp += (target - avAmp) * Math.min(1, dt * 9);
     avRun += ((running ? 1 : 0) - avRun) * Math.min(1, dt * 6);
     if (moving) avSwing += dt * (running ? 11.8 : 8.8);
-    avatar.position.set(playerPos.x, playerPos.y - EYE, playerPos.z);
+    if (climbingNow) avSwing += dt * 5.2;
+    avatar.position.set(playerPos.x, playerPos.y - EYE + bike.blend * 0.16, playerPos.z);
     avatar.rotation.y = yaw + Math.PI;
-    poseRig(avRig, { phase: avSwing, amt: avAmp, run: avRun * avAmp, sit: 0, lawn: 0, cycle: 0, t: performance.now() / 1000, seed: 1.3, baseY: playerPos.y - EYE });
+    var wob = (board.on && board.grassNow && board.vel > 1) ? Math.sin(performance.now() * 0.03) * 0.045 : 0;
+    var bwob = (bike.on && bike.grassNow && bike.vel > 1) ? Math.sin(performance.now() * 0.045) * 0.07 : 0;
+    poseRig(avRig, { phase: avSwing, amt: avAmp, run: avRun * avAmp,
+      sit: perched ? 1 : 0, lawn: 0, cycle: perched ? 0 : bike.blend,
+      skate: perched ? 0 : board.blend,
+      push: board.pushT > 0 ? 1 - board.pushT / 0.55 : 0,
+      lean: board.lean * board.blend + bike.lean * bike.blend + wob + bwob,
+      t: bike.blend > 0.03 ? avBikeT : performance.now() / 1000, seed: 1.3, baseY: playerPos.y - EYE + bike.blend * 0.16 });
+    if (boardMesh) {
+      boardMesh.visible = started && board.blend > 0.03 && !fly && !ride.on;
+      if (boardMesh.visible) {
+        var fh = yaw + Math.PI;
+        boardMesh.position.set(playerPos.x + Math.sin(fh) * 0.05, playerPos.y - EYE + 0.02, playerPos.z + Math.cos(fh) * 0.05);
+        boardMesh.rotation.set(0, fh, board.lean * 0.8 + wob);
+        var bs2 = 0.6 + 0.4 * board.blend;
+        boardMesh.scale.set(bs2, 1, bs2);
+      }
+    }
+    if (bikeGroup) {
+      bikeGroup.visible = started && bike.blend > 0.03 && !fly && !ride.on;
+      if (bikeGroup.visible) {
+        var fh2 = yaw + Math.PI;
+        var bump = (bike.on && bike.grassNow && bike.vel > 1) ? Math.abs(Math.sin(performance.now() * 0.045)) * 0.035 : 0;
+        bikeGroup.position.set(playerPos.x, playerPos.y - EYE + 0.01 + bump, playerPos.z);
+        bikeGroup.rotation.set(0, fh2, bike.lean * 0.7 + bwob);
+        var bs3 = 0.6 + 0.4 * bike.blend;
+        bikeGroup.scale.set(bs3, 1, bs3);
+        var spin = bike.vel * dt / 0.34;
+        bikeWheelF.rotation.x -= spin; bikeWheelR.rotation.x -= spin;
+      }
+    }
   }
   function toggleViewMode() {
     viewMode = viewMode === 'tp' ? 'fp' : 'tp';
@@ -4687,6 +5625,8 @@
     if (viewMode === 'tp') { camFrom.copy(camera.position); camBlend = 0; }
   }
   document.getElementById('viewModeBtn').addEventListener('click', toggleViewMode);
+  document.getElementById('skateBtn').addEventListener('click', function () { if (started) setBoard(!board.on); });
+  document.getElementById('bikeBtn').addEventListener('click', function () { if (started) setBike(!bike.on); });
   var swEls = document.querySelectorAll('.sw');
   for (var swi = 0; swi < swEls.length; swi++) {
     (function (el) {
@@ -4891,19 +5831,24 @@
         var g = out.getContext('2d');
         g.drawImage(src, 0, 0);
         var W = out.width, H = out.height;
-        var barH = Math.max(46, Math.round(H * 0.075));
+        var barH = Math.max(64, Math.round(H * 0.105));
         g.fillStyle = 'rgba(8,18,38,0.88)';
         g.fillRect(0, H - barH, W, barH);
         g.strokeStyle = '#fdb912'; g.lineWidth = Math.max(2, H * 0.004);
         g.strokeRect(g.lineWidth, g.lineWidth, W - g.lineWidth * 2, H - g.lineWidth * 2);
-        g.beginPath(); g.arc(W / 2, H - barH / 2, barH * 0.34, 0, Math.PI * 2);
-        g.strokeStyle = 'rgba(253,185,18,0.6)'; g.lineWidth = 1.5; g.stroke();
-        g.fillStyle = '#f5f8ff';
-        g.font = '600 ' + Math.round(barH * 0.34) + 'px Georgia, serif';
         g.textAlign = 'center'; g.textBaseline = 'middle';
         var now = new Date();
         var ds = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-        g.fillText('UC IRVINE · ALDRICH PARK — ' + ds + ' · Zot! Zot! Zot!', W / 2, H - barH / 2);
+        // two-line watermark, auto-fitted so neither line can overflow the bar
+        function fitLine(text, weight, basePx, fam, y, color) {
+          var px = basePx;
+          g.font = weight + ' ' + px + 'px ' + fam;
+          while (g.measureText(text).width > W * 0.94 && px > 9) { px -= 2; g.font = weight + ' ' + px + 'px ' + fam; }
+          g.fillStyle = color;
+          g.fillText(text, W / 2, y);
+        }
+        fitLine('UC IRVINE · ALDRICH PARK — ' + ds + ' · Zot! Zot! Zot!', '600', Math.round(barH * 0.30), 'Georgia, serif', H - barH * 0.70, '#f5f8ff');
+        fitLine('非官方校友作品 · Unofficial Fan Project — not affiliated with UC Irvine', '700', Math.round(barH * 0.235), '"Avenir Next", "Segoe UI", sans-serif', H - barH * 0.29, '#ffd968');
         out.toBlob(function (blob) {
           if (!blob) return;
           var a = document.createElement('a');
@@ -5122,6 +6067,10 @@
     jacBtn.textContent = u.jac;
     document.getElementById('photoBtn').textContent = u.photo;
     document.getElementById('viewModeBtn').textContent = viewMode === 'tp' ? u.vmTp : u.vmFp;
+    document.getElementById('skateBtn').textContent = u[board.on ? 'boardBtnOn' : 'boardBtn'];
+    document.getElementById('bikeBtn').textContent = u[bike.on ? 'bikeBtnOn' : 'bikeBtn'];
+    refreshBubbles();
+    promptMode = '__lang__'; updatePrompt();
     refreshMuteBtn();
     var btns = todSeg.querySelectorAll('button');
     var order = ['day', 'dusk', 'night'];
@@ -5188,12 +6137,13 @@
         updateFlags(clock.elapsedTime);
         updateVehicles(dt);
         if (frame % 3 === 0) updateLabels();
+        updateBubbles(dt, clock.elapsedTime);
       }
       updateRain(dt);
       mmTimer += dt;
       if (mmTimer > 0.12 && started) { mmTimer = 0; drawMinimap(); if (bigMapOpen) drawBigMap(); }
       nearTimer += dt;
-      if (nearTimer > 0.3) { nearTimer = 0; updateNear(); }
+      if (nearTimer > 0.3) { nearTimer = 0; updateNear(); updatePrompt(); }
     } catch (err) {
       friendlyError('loop', err);
     }
