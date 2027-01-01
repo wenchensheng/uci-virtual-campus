@@ -12,9 +12,15 @@ Built by a UC Irvine alumnus (B.A. 2019) now living in Buffalo, NY — a way to 
 - **1,130 buildings (195 with names) and 1,407 trees** placed from OpenStreetMap; the eucalyptus groves in the park and the street trees were added by hand
 - **Aldrich Park** in the middle and **Ring Road** around it, in first or third person
 - **The way to lunch, as it really runs**: Langson Library, down the steps of Gateway Plaza, past the flag poles, over **Watson Bridge** and Campus Drive to University Center
-- **Three ways to get around besides walking**: skateboard, bicycle, and a campus bus you can ride all the way round, seven stops
-- **Twelve oaks you can climb**, three branches high
+- **A hot-air balloon** that lifts you more than a hundred metres over the campus; it hops over the roofs by itself and sets you down on open ground
+- **Three more ways to get around**: skateboard, bicycle, and a campus bus you can ride all the way round, seven stops
+- **Every tree can be climbed**, about two thousand of them; twelve old oaks in the park have three branches to sit on
 - **Irvine's own clock**: sun, moon and lit windows follow the real local time, or pick an hour; rain and jacaranda bloom on request
+- **Morning sea fog** that lies on the roofs until noon, and a sea of cloud when the balloon comes out above it
+- **Graduation season**: a gown, a group on the library steps, three, two, one, caps in the air, and the picture takes itself
+- **Class is out**: at ten to the hour people pour out of the lecture halls and cross to the next one; from ten to four invented student clubs stand along Ring Road
+- **A disc on the lawn**: walk up to the people throwing it and they throw to you too
+- **The campus album**: twelve things worth photographing, each of which becomes a postcard
 - **Three interiors**: the Langson Library reading room, a student-center food court, a physics lecture hall
 - **Fifteen bilingual story cards**, eight with real photographs, and a six-stop **alumni memory walk**
 - **One timed lap of the ring** through sixteen hoops, with separate records for board and bicycle
@@ -29,16 +35,19 @@ Built by a UC Irvine alumnus (B.A. 2019) now living in Buffalo, NY — a way to 
 | `W A S D`, mouse | walk, look |
 | `Shift` | run, or push harder on wheels |
 | `Space` | jump; rings the bell on the bicycle |
-| `E` | get on or off the bus, climb a tree |
+| `E` | get on or off the bus, climb a tree, join a picture, throw the disc |
+| `G` | hot-air balloon; again to land |
 | `B` / `C` | skateboard / bicycle |
+| `X` | stroll, and back to jogging |
 | `F` | the story of the place you are at |
-| `M` / `T` / `V` | big map / photo / first or third person |
+| `M` / `T` / `J` | big map / photo / campus album |
+| `V` | first or third person |
 | `1` `2` `3` | three fixed views |
 | `K` | 中文 / English |
 | `Tab` | menu |
 | `P` or `Esc` | free the mouse |
 
-On a phone: left stick to walk, drag to look, buttons on the right.
+In the balloon: `W A S D` drifts, `Space` rises, `Shift` sinks, `E` lands. On a phone: left stick to walk, drag to look, buttons on the right, everything else in the menu.
 
 ## Data and credits
 
@@ -64,7 +73,7 @@ On a phone: left stick to walk, drag to look, buttons on the right.
 
 ## What is real and what is not
 
-Positions and outlines of buildings, roads and trees come from the map. Heights are partly estimated. Roofs, steps, the bridge, the plazas and everything indoors are modelled by hand from photographs and memory, not surveyed. The bus is invented: its look and its timetable are not those of any real shuttle. Shop fronts and signs are invented too.
+Positions and outlines of buildings, roads and trees come from the map. Heights are partly estimated. Roofs, steps, the bridge, the plazas and everything indoors are modelled by hand from photographs and memory, not surveyed. The bus is invented: its look and its timetable are not those of any real shuttle. Shop fronts, signs and the student clubs are invented too, and the graduation gowns are plain ones. The fog comes in every morning here; the real one is not so reliable.
 
 ## Tech
 
@@ -72,4 +81,4 @@ three.js in a single self-contained HTML file (about 4 MB): no build step, no se
 
 ## Disclaimer
 
-A personal fan project, free and without ads. It is not affiliated with, authorized or endorsed by the University of California or UC Irvine. The names of the university and its buildings are used only to say where things are. No seal, logo, mascot artwork or shop logo is used; the bronze anteater was modelled from the animal itself. The page collects no data, sets no cookies and asks no other site for anything; language, sound and lap records stay in your own browser.
+A personal fan project, free and without ads. It is not affiliated with, authorized or endorsed by the University of California or UC Irvine. The names of the university and its buildings are used only to say where things are. No seal, logo, mascot artwork or shop logo is used; the bronze anteater was modelled from the animal itself. The page collects no data, sets no cookies and asks no other site for anything; language, sound, lap records and postcards stay in your own browser.
